@@ -57,6 +57,10 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .blk em{position:absolute;right:5px;top:1px;font-style:normal;font-size:12px;color:#fff;text-shadow:0 0 3px #1EC8C0,0 1px 2px #0006}
 .blk.drag{z-index:5;transition:none}.blk.drag>div{box-shadow:inset 0 -4px 0 #0002,0 4px 12px #0004}
 .blk.pop{animation:pop .26s forwards}
+.blk.shock{animation:shock .5s forwards;z-index:4}
+.blk.shock>div{animation:zap .5s}
+@keyframes shock{0%,100%{translate:0}15%{translate:2px -1px}30%{translate:-2px 1px}45%{translate:2px 1px}60%{translate:-1px -1px;opacity:1}100%{opacity:0;scale:.85}}
+@keyframes zap{0%,30%,60%{filter:brightness(1);box-shadow:inset 0 -4px 0 #0002}15%,45%{filter:brightness(1.8) saturate(.3);box-shadow:0 0 0 3px #FDD602,0 0 14px #FDD602}}
 @keyframes pop{to{transform:scale(1.15);opacity:0}}
 .tool .blk>div{animation:wob .5s infinite alternate}
 @keyframes wob{to{filter:brightness(1.2)}}
@@ -158,7 +162,7 @@ function rndLen(){const r=Math.random();return r<.3?1:r<.65?2:r<.9?3:4}
 function genRow(){
  for(;;){const row=[];let c=0,f=0;
   while(c<W){if(Math.random()<.25){c++;continue}
-   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),...(Math.random()<.1?{gem:true}:Math.random()<.05?{bolt:true}:{})});f+=len;c+=len;}
+   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),...(Math.random()<.1?{gem:true}:Math.random()<.02?{bolt:true}:{})});f+=len;c+=len;}
   if(f===W){const k=Math.floor(Math.random()*row.length);f-=row[k].len;row.splice(k,1)}
   if(f>=3&&f<W)return row}}
 function settle(){let moved=false,ch=true;
@@ -188,12 +192,12 @@ function newGame(){
 async function resolve(){let chain=0;S.chain=S.chain||0;
  for(;;){if(settle()){render();await sleep(170)}
   const f=fullRows();if(!f.length)break;chain++;
-  const gone=S.blocks.filter(b=>f.includes(b.row));let zap=false;
+  const gone=S.blocks.filter(b=>f.includes(b.row));let zap=false;const shocked=[];
   const touch=(a,b)=>Math.abs(a.row-b.row)===1&&a.col<b.col+b.len&&b.col<a.col+a.len;
   for(let k=0;k<gone.length;k++){const z=gone[k];if(!z.bolt)continue;
-   for(const b of S.blocks)if(!gone.includes(b)&&touch(z,b)){gone.push(b);zap=true}}
-  for(const b of gone)els.get(b.id)?.classList.add('pop');
-  await sleep(260);
+   for(const b of S.blocks)if(!gone.includes(b)&&touch(z,b)){gone.push(b);shocked.push(b);zap=true}}
+  for(const b of gone)els.get(b.id)?.classList.add(shocked.includes(b)?'shock':'pop');
+  await sleep(zap?520:260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
   let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
