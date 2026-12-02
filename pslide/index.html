@@ -108,7 +108,25 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .scene.pano{overflow-x:auto;padding:0;-webkit-overflow-scrolling:touch}
 .scene.pano svg{height:min(28vh,230px);width:auto;max-height:none;max-width:none}
 .hico{height:32px;width:auto;display:block}
-.ovw{cursor:pointer}.ovw:active{opacity:.7}
+.ovw{cursor:pointer}
+.scene{padding:0;overflow:hidden}
+.smk circle{animation:smk 2.4s linear infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes smk{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.8}100%{transform:translate(4px,-16px) scale(1.7);opacity:0}}
+.flag{animation:flg .7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:left center}
+@keyframes flg{from{transform:skewY(-10deg)}to{transform:skewY(8deg) scaleX(.85)}}
+.beam{animation:beam 3.2s ease-in-out infinite}
+@keyframes beam{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.dust circle{animation:dust .9s ease-out forwards;transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes dust{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.9) translateY(-3px)}}
+.fig .bob{animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.2px)}}
+.fig .arm{display:none}.cheer .fig .arm{display:inline;animation:wave .22s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}
+@keyframes wave{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
+.cloud{animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(30px)}}
+.wave{animation:wv 3s ease-in-out infinite alternate}
+@keyframes wv{to{transform:translateX(6px)}}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.2}}.ovw:active{opacity:.7}
 .lock{padding:30px 10px;text-align:center;color:var(--sub);font-size:17px}
 .bp{animation:bp .35s ease-out both;transform-box:fill-box;transform-origin:center bottom}
 @keyframes bp{0%{transform:translateY(-12px);opacity:0}70%{transform:translateY(1px);opacity:1}100%{transform:none}}
@@ -121,7 +139,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 <header>
  <a class="btn back" href="../" title="Zurück zu pPlay">‹</a><span class="logo"><img src="icon-192.png" alt="">pSlide</span>
  <span class="sp"></span>
- <button class="btn" id="bWorld" title="Haus-Bau"><svg class="hico" viewBox="0 0 21 41" aria-hidden="true"><rect x="6" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="8.8" cy="5" r="1" fill="#262625"/><circle cx="12.2" cy="5" r="1" fill="#262625"/><rect x="1" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="3.8" cy="15" r="1" fill="#262625"/><circle cx="7.2" cy="15" r="1" fill="#262625"/><rect x="11" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="13.8" cy="15" r="1" fill="#262625"/><circle cx="17.2" cy="15" r="1" fill="#262625"/><rect x="1" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="25" r="1" fill="#262625"/><circle cx="7.2" cy="25" r="1" fill="#262625"/><rect x="11" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="25" r="1" fill="#262625"/><circle cx="17.2" cy="25" r="1" fill="#262625"/><rect x="1" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="35" r="1" fill="#262625"/><circle cx="7.2" cy="35" r="1" fill="#262625"/><rect x="11" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="35" r="1" fill="#262625"/><circle cx="17.2" cy="35" r="1" fill="#262625"/></svg></button>
+ <button class="btn" id="bWorld" title="Haus-Bau"><svg class="hico" viewBox="0 0 29 41" aria-hidden="true"><rect x="10" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="12.8" cy="5" r="1" fill="#262625"/><circle cx="16.2" cy="5" r="1" fill="#262625"/><rect x="1.5" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="4.3" cy="15" r="1" fill="#262625"/><circle cx="7.7" cy="15" r="1" fill="#262625"/><rect x="18.5" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="21.3" cy="15" r="1" fill="#262625"/><circle cx="24.7" cy="15" r="1" fill="#262625"/><rect x="5" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="7.8" cy="25" r="1" fill="#262625"/><circle cx="11.2" cy="25" r="1" fill="#262625"/><rect x="15" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="17.8" cy="25" r="1" fill="#262625"/><circle cx="21.2" cy="25" r="1" fill="#262625"/><rect x="5" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="7.8" cy="35" r="1" fill="#262625"/><circle cx="11.2" cy="35" r="1" fill="#262625"/><rect x="15" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="17.8" cy="35" r="1" fill="#262625"/><circle cx="21.2" cy="35" r="1" fill="#262625"/></svg></button>
  <button class="btn" id="bTheme" title="Nachtmodus">☾</button>
  <button class="btn" id="bMenu" title="Menü">≡</button>
 </header>
@@ -147,7 +165,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
  <button class="btn mm" id="mDaily">Tages-Challenge<small id="sDaily"></small></button>
  <button class="btn" id="mNewEndless">Neues Endlos-Spiel</button>
  <button class="btn mm" id="mHunt">Farb-Jagd<small id="sHunt"></small></button>
- <button class="btn" id="mWorld" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="hico" viewBox="0 0 21 41" aria-hidden="true"><rect x="6" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="8.8" cy="5" r="1" fill="#262625"/><circle cx="12.2" cy="5" r="1" fill="#262625"/><rect x="1" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="3.8" cy="15" r="1" fill="#262625"/><circle cx="7.2" cy="15" r="1" fill="#262625"/><rect x="11" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="13.8" cy="15" r="1" fill="#262625"/><circle cx="17.2" cy="15" r="1" fill="#262625"/><rect x="1" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="25" r="1" fill="#262625"/><circle cx="7.2" cy="25" r="1" fill="#262625"/><rect x="11" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="25" r="1" fill="#262625"/><circle cx="17.2" cy="25" r="1" fill="#262625"/><rect x="1" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="35" r="1" fill="#262625"/><circle cx="7.2" cy="35" r="1" fill="#262625"/><rect x="11" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="35" r="1" fill="#262625"/><circle cx="17.2" cy="35" r="1" fill="#262625"/></svg>Haus-Bau</button>
+ <button class="btn" id="mWorld" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="hico" viewBox="0 0 29 41" aria-hidden="true"><rect x="10" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="12.8" cy="5" r="1" fill="#262625"/><circle cx="16.2" cy="5" r="1" fill="#262625"/><rect x="1.5" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="4.3" cy="15" r="1" fill="#262625"/><circle cx="7.7" cy="15" r="1" fill="#262625"/><rect x="18.5" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="21.3" cy="15" r="1" fill="#262625"/><circle cx="24.7" cy="15" r="1" fill="#262625"/><rect x="5" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="7.8" cy="25" r="1" fill="#262625"/><circle cx="11.2" cy="25" r="1" fill="#262625"/><rect x="15" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="17.8" cy="25" r="1" fill="#262625"/><circle cx="21.2" cy="25" r="1" fill="#262625"/><rect x="5" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="7.8" cy="35" r="1" fill="#262625"/><circle cx="11.2" cy="35" r="1" fill="#262625"/><rect x="15" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="17.8" cy="35" r="1" fill="#262625"/><circle cx="21.2" cy="35" r="1" fill="#262625"/></svg>Haus-Bau</button>
  <button class="btn" id="bClose">Zurück zum Spiel</button>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
@@ -439,38 +457,77 @@ function eIdx(a,f,k){let i=0;for(let x=0;x<f;x++)i+=BLD[a][x].e.length;return i+
 const floorDone=(a,f)=>BLD[a][f].e.every((e,k)=>world.p[a][eIdx(a,f,k)]>=e.b.length);
 const curFloor=a=>{for(let f=0;f<BLD[a].length;f++)if(!floorDone(a,f))return f;return BLD[a].length};
 const rowsOf=a=>Math.max(...flat(BLD[a]).flatMap(e=>e.b.map(b=>b[0])))+1;
-function wBlk(b,cls,st,H,eyes){const x=b[1]*CW,y=H-(b[0]+1)*CH,w=b[2]*CW,cx=x+w/2;
- let s=`<g class="${cls}" style="${st}"><rect x="${x+.35}" y="${y+.35}" width="${w-.7}" height="${CH-.7}" rx="1.2" fill="var(--c${b[3]})"/><rect x="${x+.35}" y="${y+CH-1.6}" width="${w-.7}" height="1.2" rx=".6" fill="#000" opacity=".13"/>`;
+const isNight=()=>document.documentElement.dataset.theme==='dark';
+function wBlk(b,cls,st,H,eyes,lit){const x=b[1]*CW,y=H-(b[0]+1)*CH,w=b[2]*CW,cx=x+w/2;
+ let s=`<g class="${cls}" style="${st}">${lit?`<rect x="${x-1}" y="${y-1}" width="${w+2}" height="${CH+2}" rx="2" fill="#FDD602" opacity=".35"/>`:''}<rect x="${x+.35}" y="${y+.35}" width="${w-.7}" height="${CH-.7}" rx="1.2" fill="${lit?'#FFE27A':`var(--c${b[3]})`}"/><rect x="${x+.35}" y="${y+CH-1.6}" width="${w-.7}" height="1.2" rx=".6" fill="#000" opacity=".13"/>`;
  if(eyes&&b[2]>=3)s+=`<circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx-1.5}" cy="${y+2.3}" r=".5" fill="#262625"/><circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx+1.5}" cy="${y+2.3}" r=".5" fill="#262625"/>`;
  return s+'</g>'}
-// zeichnet Gebäude a; H = Bodenhöhe in Einheiten; detail = mit Geistern/Animation
-function bDraw(a,H,detail){const F=BLD[a],ok=unlocked(a),cf=curFloor(a),dark=document.documentElement.dataset.theme==='dark';let s='';
- F.forEach((f,i)=>{if(f.shell&&(i<=cf||!ok)){const[r,x,w,h]=f.shell;s+=`<rect x="${x*CW-1.5}" y="${H-(r+h)*CH}" width="${w*CW+3}" height="${h*CH}" rx="3" fill="${dark?'#ffffff12':'#ffffffb0'}" ${detail&&i===cf&&ok?'stroke="var(--t)" stroke-dasharray="3 3"':''}/>`}});
- F.forEach((f,i)=>{if(ok&&i>cf)return;f.e.forEach((e,k)=>{const n=ok?world.p[a][eIdx(a,i,k)]:0;e.b.forEach((b,j)=>{
+function bbox(bs,H){const x0=Math.min(...bs.map(b=>b[1]))*CW,x1=Math.max(...bs.map(b=>b[1]+b[2]))*CW,r0=Math.min(...bs.map(b=>b[0])),r1=Math.max(...bs.map(b=>b[0]));return{x0,x1,y0:H-(r1+1)*CH,y1:H-r0*CH}}
+// zeichnet Gebäude a mit Gerüst, lebendigen Details und Nachtlicht; Boden bei y=H
+function bDraw(a,H,detail){const F=BLD[a],ok=unlocked(a),cf=curFloor(a),night=isNight();let s='',fx='';
+ F.forEach((f,i)=>{if(f.shell&&(i<=cf||!ok)){const[r,x,w,h]=f.shell;s+=`<rect x="${x*CW-1.5}" y="${H-(r+h)*CH}" width="${w*CW+3}" height="${h*CH}" rx="3" fill="${night?'#ffffff14':'#ffffffb0'}" ${detail&&i===cf&&ok?'stroke="var(--t)" stroke-dasharray="3 3"':''}/>`}});
+ F.forEach((f,i)=>{if(ok&&i>cf)return;const fd=ok&&floorDone(a,i);f.e.forEach((e,k)=>{const n=ok?world.p[a][eIdx(a,i,k)]:0;e.b.forEach((b,j)=>{
   if(j<n){const isL=detail&&wLast&&wLast[0]===a&&wLast[1]===eIdx(a,i,k)&&j>=wLast[2]&&j<wLast[3];
-   s+=wBlk(b,detail&&i===wFin?'bf':isL?'bp':'',detail&&i===wFin?`--dl:${b[1]*8}ms`:isL?`animation-delay:${(j-wLast[2])*25}ms`:'',H,detail)}
-  else if(detail?(i===cf||!ok):!ok)s+=`<rect x="${b[1]*CW+.6}" y="${H-(b[0]+1)*CH+.6}" width="${b[2]*CW-1.2}" height="${CH-1.2}" rx="1" fill="none" stroke="${ok?'var(--t)':'var(--sub)'}" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity="${ok?.9:.3}"/>`})})});
- return s}
-function overview(){const W=AREAS.map(A=>(A.w+12)*10),X=[],tot=W.reduce((a,b)=>a+b,0);let x=0;for(const w of W){X.push(x);x+=w}
- const H=Math.max(...AREAS.map((A,a)=>rowsOf(a)))*CH+6,dark=document.documentElement.dataset.theme==='dark';
- let s=`<svg viewBox="0 0 ${tot} ${H+26}">`;
+   s+=wBlk(b,detail&&i===wFin?'bf':isL?'bp':'',detail&&i===wFin?`--dl:${b[1]*8}ms`:isL?`animation-delay:${(j-wLast[2])*25}ms`:'',H,detail,night&&fd&&b[3]===3)}
+  else if(detail?(i===cf||!ok):!ok)s+=`<rect x="${b[1]*CW+.6}" y="${H-(b[0]+1)*CH+.6}" width="${b[2]*CW-1.2}" height="${CH-1.2}" rx="1" fill="none" stroke="${ok?'var(--t)':'var(--sub)'}" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity="${ok?.9:.3}"/>`});
+  if(!ok||n<e.b.length)return;
+  if(e.n==='Schornstein'){const t=e.b.reduce((m,b)=>b[0]>m[0]?b:m),x=(t[1]+t[2]/2)*CW,y=H-(t[0]+1)*CH;
+   fx+=`<g class="smk">${[0,.8,1.6].map(d=>`<circle cx="${x}" cy="${y-2}" r="2" fill="${night?'#9aa':'#cfd3d6'}" style="animation-delay:-${d}s"/>`).join('')}</g>`}
+  if(e.n==='Fahnen'||e.n==='Wetterfahne'){const g={};for(const b of e.b){const k=b[1];if(!g[k]||b[0]>g[k][0])g[k]=b}
+   for(const t of Object.values(g)){const x=(t[1]+t[2]/2)*CW,y=H-(t[0]+1)*CH,c=`var(--c${t[3]})`;
+    fx+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-9}" stroke="#262625" stroke-width=".7"/><path class="flag" d="M${x} ${y-9}l7 2.2l-7 2.2z" fill="${c}"/>`}}
+  if(e.n==='Licht'&&fd){const bb=bbox(e.b,H),x=(bb.x0+bb.x1)/2,y=(bb.y0+bb.y1)/2;
+   fx+=`<g class="beam" style="transform-origin:${x}px ${y}px"><path d="M${x} ${y}L${x+70} ${y-9}L${x+70} ${y+9}z" fill="#FDD602" opacity="${night?.45:.22}"/></g><circle cx="${x}" cy="${y}" r="3" fill="#FFE27A"/>`}})});
+ if(ok&&cf<F.length){const bs=F[cf].e.flatMap(e=>e.b),bb=bbox(bs,H),c='#B08A5A';let g='';
+  for(const x of[bb.x0-3,bb.x1+3])g+=`<line x1="${x}" y1="${bb.y1+.5}" x2="${x}" y2="${bb.y0-3}" stroke="${c}" stroke-width=".9"/>`;
+  for(let y=bb.y1-.5;y>=bb.y0-3;y-=CH*2)g+=`<line x1="${bb.x0-5}" y1="${y}" x2="${bb.x1+5}" y2="${y}" stroke="${c}" stroke-width=".8"/>`;
+  g+=`<line x1="${bb.x0-3}" y1="${bb.y1}" x2="${bb.x0+8}" y2="${bb.y0-3}" stroke="${c}" stroke-width=".5" opacity=".7"/><line x1="${bb.x1+3}" y1="${bb.y1}" x2="${bb.x1-8}" y2="${bb.y0-3}" stroke="${c}" stroke-width=".5" opacity=".7"/>`;
+  s=`<g opacity=".75">${g}</g>`+s}
+ if(detail&&wFin>=0&&ok){const bb=bbox(F[wFin].e.flatMap(e=>e.b),H);let d='';for(let k=0;k<9;k++)d+=`<circle cx="${bb.x0+(bb.x1-bb.x0)*k/8}" cy="${bb.y1-2-(k%3)*4}" r="${4+(k%3)*2}" fill="${isNight()?'#6b6b66':'#e6e2da'}" style="animation-delay:${k*30}ms"/>`;fx+=`<g class="dust">${d}</g>`}
+ return s+fx}
+// Himmel, Hügel, Wolken / Sterne (Tag-Nacht); par = Gruppen für Parallax
+function sky(w,h,night){const S=night?'#1E2A3A':'#D4F1F4';let s=`<rect x="-200" y="-10" width="${w+400}" height="${h+20}" fill="${S}"/>`;
+ let far=night?`<circle cx="60" cy="22" r="10" fill="#F2F0EA"/><circle cx="65" cy="19" r="9" fill="${S}"/>`:`<circle cx="60" cy="24" r="12" fill="#FDD602" opacity=".85"/>`;
+ if(night)for(let k=0;k<w/18;k++)far+=`<circle class="tw" cx="${(k*67)%(w+300)}" cy="${6+(k*37)%(h*.45)}" r="${k%3?.6:1}" fill="#fff" style="animation-delay:-${k%5}s"/>`;
+ const hill=(y,amp,len,c,o)=>{let d=`M-200 ${h}L-200 ${y}`;for(let x=-200;x<=w+400;x+=len)d+=`Q${x+len/2} ${y-amp} ${x+len} ${y}`;return `<path d="${d}L${w+400} ${h}z" fill="${c}" opacity="${o}"/>`};
+ far+=hill(h*.62,26,160,night?'#2C3E50':'#A8DCC6',.6);
+ let mid=hill(h*.72,18,110,night?'#33495A':'#8FD0B0',.55);
+ let cl='';for(let k=0;k<Math.max(3,w/150);k++){const x=k*150+40,y=14+(k*23)%30;cl+=`<g class="cloud" style="animation-duration:${30+k*7}s" opacity="${night?.25:.9}"><ellipse cx="${x}" cy="${y}" rx="16" ry="6" fill="#fff"/><ellipse cx="${x+10}" cy="${y-4}" rx="10" ry="6" fill="#fff"/></g>`}
+ return s+`<g id="pFar">${far}</g><g id="pMid">${mid}</g><g id="pCl">${cl}</g>`}
+// Insel mit Weg; Wasser darunter
+function island(x0,x1,y,night){return `<rect x="${x0}" y="${y}" width="${x1-x0}" height="12" rx="6" fill="${night?'#3E7A4A':'#6CC24A'}"/><rect x="${x0+4}" y="${y+1.5}" width="${x1-x0-8}" height="2.2" rx="1.1" fill="${night?'#8a7a5a':'#F4E3B5'}"/>`}
+function bridge(x0,x1,y){const m=(x0+x1)/2;return `<path d="M${x0-2} ${y+2.5}Q${m} ${y-7} ${x1+2} ${y+2.5}" stroke="#C98B5B" stroke-width="2.6" fill="none"/><path d="M${x0-2} ${y-2}Q${m} ${y-12} ${x1+2} ${y-2}" stroke="#C98B5B" stroke-width=".8" fill="none"/>${[.25,.5,.75].map(t=>{const x=x0+(x1-x0)*t,yy=y+2.5-9.5*4*t*(1-t);return `<line x1="${x}" y1="${yy}" x2="${x}" y2="${yy-4.5}" stroke="#C98B5B" stroke-width=".7"/>`}).join('')}`}
+function water(w,y,h,night){let s=`<rect x="-200" y="${y}" width="${w+400}" height="${h}" fill="${night?'#1F4E79':'#7CC4E8'}"/>`;
+ for(let x=0;x<w;x+=46)s+=`<path class="wave" d="M${x} ${y+6}q4-2.5 8 0t8 0" stroke="#fff" stroke-width=".8" fill="none" opacity=".6" style="animation-delay:-${(x/46)%3}s"/>`;return s}
+// Bewohner: Spielblöcke mit Augen, laufen hin und her, winken bei Ausbau
+function figs(n,x0,x1,y,sz){let s='';for(let k=0;k<n;k++){const a=x0+(x1-x0)*((k*37)%100)/100,b=x0+(x1-x0)*((k*61+40)%100)/100,c=k%6,d=(Math.abs(b-a)/7+4).toFixed(1);
+ s+=`<g class="fig"><animateTransform attributeName="transform" type="translate" values="${a} ${y-sz};${b} ${y-sz};${a} ${y-sz}" dur="${d*2}s" begin="-${k*1.7}s" repeatCount="indefinite"/><g class="bob" style="animation-delay:-${k*.13}s"><rect class="arm" x="${sz*.8}" y="${-sz*.35}" width="${sz*.22}" height="${sz*.55}" rx="${sz*.1}" fill="var(--c${c})"/><rect width="${sz}" height="${sz}" rx="${sz*.25}" fill="var(--c${c})"/><circle cx="${sz*.33}" cy="${sz*.42}" r="${sz*.08}" fill="#262625"/><circle cx="${sz*.67}" cy="${sz*.42}" r="${sz*.08}" fill="#262625"/></g></g>`}return s}
+function overview(){const night=isNight(),W=AREAS.map(A=>(A.w+12)*10),G=26,M=30,X=[];let x=M;for(const w of W){X.push(x);x+=w+G}
+ const tot=x-G+M,Hb=Math.max(...AREAS.map((A,a)=>rowsOf(a)))*CH+20,Hg=Hb+20,Ht=Hg+34;
+ let s=`<svg viewBox="0 0 ${tot} ${Ht}">${sky(tot,Hg+6,night)}${water(tot,Hg+4,30,night)}`;
+ AREAS.forEach((A,a)=>{s+=island(X[a]-8,X[a]+W[a]+8,Hg,night);if(a<AREAS.length-1)s+=bridge(X[a]+W[a]+8,X[a+1]-8,Hg)});
  AREAS.forEach((A,a)=>{const off=(16-A.w/2-6)*10,pct=Math.round(placed(a)/total(a)*100);
-  s+=`<g class="ovw" data-a="${a}"><rect x="${X[a]}" y="0" width="${W[a]}" height="${H+3}" fill="${dark?A.bg+'26':A.bg}"/>
-   <svg x="${X[a]}" y="0" width="${W[a]}" height="${H+3}" viewBox="${off} 0 ${W[a]} ${H+3}" overflow="hidden">${bDraw(a,H,false)}</svg>
-   <text x="${X[a]+W[a]/2}" y="${H+20}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--txt)">${unlocked(a)?'':'🔒 '}${A.b} ${unlocked(a)?pct+' %':''}</text></g>`});
- return s+`<rect x="0" y="${H}" width="${tot}" height="3" fill="#6CC24A" opacity=".6"/></svg>`}
+  s+=`<g class="ovw" data-a="${a}"><rect x="${X[a]}" y="0" width="${W[a]}" height="${Hg}" fill="transparent"/><svg x="${X[a]}" y="${Hg-Hb}" width="${W[a]}" height="${Hb}" viewBox="${off} 0 ${W[a]} ${Hb}" overflow="visible">${bDraw(a,Hb,false)}</svg>
+   <text x="${X[a]+W[a]/2}" y="${Hg+26}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${unlocked(a)?'':'🔒 '}${A.b} ${unlocked(a)?pct+' %':''}</text></g>`});
+ s+=figs(Math.round(tot/90),M,tot-M-8,Hg+2.5,7);
+ return s+'</svg>'}
+function detailScene(a,H){const night=isNight(),Ht=H+22;
+ return `<svg viewBox="0 0 320 ${Ht}" id="dsv">${sky(320,H+6,night)}${water(320,H+5,20,night)}${island(4,316,H,night)}${bDraw(a,H,true)}${figs(4,10,300,H+2.5,6)}</svg>`}
+function cheer(){const v=$('scene').querySelector('svg');if(!v)return;v.classList.add('cheer');setTimeout(()=>v.classList.remove('cheer'),1600)}
+function parallax(sc){const v=sc.querySelector('svg');if(!v)return;const k=v.viewBox.baseVal.height/v.clientHeight,x=sc.scrollLeft*k;
+ v.querySelector('#pFar')?.setAttribute('transform',`translate(${x*.7} 0)`);v.querySelector('#pMid')?.setAttribute('transform',`translate(${x*.45} 0)`);v.querySelector('#pCl')?.setAttribute('transform',`translate(${x*.85} 0)`)}
 function worldRender(){$('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
  const sc=$('scene');
  if(wa<0){$('wName').textContent='Welt';$('wPrev').style.visibility='hidden';
   const sum=AREAS.reduce((s,a,i)=>s+placed(i),0),max=AREAS.reduce((s,a,i)=>s+total(i),0);
   $('wProg').textContent=`${world.done.length} von ${AREAS.length} Gebäuden · ${sum}/${max} Bausteine`;$('wBar').style.width=sum/max*100+'%';
-  sc.style.background='transparent';sc.classList.add('pano');sc.innerHTML=overview();
+  sc.style.background='transparent';sc.classList.add('pano');sc.innerHTML=overview();sc.onscroll=()=>parallax(sc);
   {const c=AREAS.findIndex((x,i)=>unlocked(i)&&!areaDone(i)),g=sc.querySelector(`.ovw[data-a="${c<0?0:c}"]`);if(g)requestAnimationFrame(()=>{const r=g.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-(q.width-r.width)/2})}$('fl').innerHTML='<div class="lock" style="padding:14px">Tippe auf ein Gebäude, um daran weiterzubauen.</div>';$('wAll').hidden=true;
   sc.querySelectorAll('.ovw').forEach(g=>g.onclick=()=>{wa=+g.dataset.a;wLast=null;wFin=-1;worldRender()});return}
  const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa),F=BLD[wa],cf=curFloor(wa),H=rowsOf(wa)*CH+CH;
  $('wName').textContent=(ok?'':'🔒 ')+A.n+' · '+A.b;$('wPrev').style.visibility='visible';
  const sum=placed(wa),max=total(wa);$('wProg').textContent=`Ebene ${Math.min(cf+1,F.length)} von ${F.length} · ${sum}/${max} Bausteine`;$('wBar').style.width=sum/max*100+'%';
- sc.classList.remove('pano');sc.style.background=dark?A.bg+'26':A.bg;sc.innerHTML=`<svg viewBox="0 0 320 ${H+4}">${bDraw(wa,H,true)}<rect x="0" y="${H}" width="320" height="3" rx="1.5" fill="#6CC24A" opacity=".5"/></svg>`;
+ sc.classList.remove('pano');sc.onscroll=null;sc.style.background='transparent';sc.innerHTML=detailScene(wa,H);
  $('wAll').hidden=true;
  if(!ok){$('fl').innerHTML=`<div class="lock">🔒 Baue zuerst das ${AREAS[wa-1].b} in ${AREAS[wa-1].n} fertig.</div>`;return}
  if(cf>=F.length){$('fl').innerHTML=`<div class="lock">${A.b} fertig gebaut ✓</div>`;return}
@@ -485,14 +542,14 @@ function buy(i,max){const a=wa,e=flat(BLD[a])[i],n0=world.p[a][i];let n=n0;
  if(n===n0)return false;const f0=curFloor(a);world.p[a][i]=n;wLast=[a,i,n0,n];wFin=-1;
  if(floorDone(a,f0)){wFin=f0;wLast=null;setTimeout(()=>alertBox(BLD[a][f0].n+' fertig!'),300)}
  if(areaDone(a)&&!world.done.includes(a)){world.done.push(a);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[a].b+' fertig! +20 ◆'),900)}
- saveWallet();ls.set('world3',world);worldRender();hud();return true}
+ saveWallet();ls.set('world3',world);worldRender();hud();cheer();return true}
 $('wBuyAll').onclick=()=>{const a=wa,cf=curFloor(a);if(cf>=BLD[a].length)return;const f0=cf;let first=null;
  const marks=[];BLD[a][cf].e.forEach((e,k)=>{const i=eIdx(a,cf,k),n0=world.p[a][i];let n=n0;
   while(n<e.b.length&&wallet.bricks>=bCost(a,e.b[n])){wallet.bricks-=bCost(a,e.b[n]);n++}world.p[a][i]=n;if(n>n0)marks.push([a,i,n0,n])});
  if(!marks.length)return;wLast=marks.length===1?marks[0]:null;wFin=floorDone(a,f0)?f0:-1;
  if(wFin>=0)setTimeout(()=>alertBox(BLD[a][f0].n+' fertig!'),300);
  if(areaDone(a)&&!world.done.includes(a)){world.done.push(a);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[a].b+' fertig! +20 ◆'),900)}
- saveWallet();ls.set('world3',world);worldRender();hud()};
+ saveWallet();ls.set('world3',world);worldRender();hud();cheer()};
 function alertBox(t){const d=document.createElement('div');d.className='float';d.style.position='fixed';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function openWorld(){wLast=null;wFin=-1;wa=-1;worldRender();$('ovWorld').classList.add('show')}
 $('bWorld').onclick=openWorld;
