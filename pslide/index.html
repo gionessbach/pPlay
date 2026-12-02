@@ -57,10 +57,18 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .blk em{position:absolute;right:5px;top:1px;font-style:normal;font-size:12px;color:#fff;text-shadow:0 0 3px #1EC8C0,0 1px 2px #0006}
 .blk.drag{z-index:5;transition:none}.blk.drag>div{box-shadow:inset 0 -4px 0 #0002,0 4px 12px #0004}
 .blk.pop{animation:pop .26s forwards}
-.blk.shock{animation:shock .5s forwards;z-index:4}
-.blk.shock>div{animation:zap .5s}
-@keyframes shock{0%,100%{translate:0}15%{translate:2px -1px}30%{translate:-2px 1px}45%{translate:2px 1px}60%{translate:-1px -1px;opacity:1}100%{opacity:0;scale:.85}}
-@keyframes zap{0%,30%,60%{filter:brightness(1);box-shadow:inset 0 -4px 0 #0002}15%,45%{filter:brightness(1.8) saturate(.3);box-shadow:0 0 0 3px #FDD602,0 0 14px #FDD602}}
+.blk.shock{animation:shk .65s forwards;z-index:4}
+@keyframes shk{0%,15%,100%{translate:0}5%{translate:2px 0}10%{translate:-2px 0}}
+.blk.shock>div{animation:shb .65s forwards}
+@keyframes shb{0%,14%{background:var(--c);box-shadow:0 0 0 3px #FDD602,0 0 12px #FDD602}15%,44%{background:#262625;box-shadow:none}45%,51%{background:var(--c);box-shadow:none}52%,59%{background:#262625}60%,65%{background:var(--c)}66%,80%{background:#55534E;box-shadow:inset 0 -4px 0 #0003;opacity:1;transform:none}100%{background:#55534E;opacity:0;transform:translateY(30%) scale(.95,.5)}}
+.xr{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.ch{position:absolute;left:0;top:24%;width:100%;height:52%;opacity:0;overflow:visible}
+.shock .xr{animation:xr .65s forwards}@keyframes xr{0%,14%,45%,51%,60%,100%{opacity:0}15%,44%,52%,59%{opacity:1}}
+.shock .f{animation:fh .65s forwards}@keyframes fh{0%,14%{opacity:1}15%,100%{opacity:0}}
+.shock .ch{animation:chf .65s forwards}@keyframes chf{0%,44%,52%,59%{opacity:0}45%,51%,60%,100%{opacity:1}}
+.shock em{display:none}
+.cr{position:absolute;bottom:4px;width:7px;height:6px;border-radius:2px;background:#55534E;opacity:0;animation:cr .65s forwards}
+@keyframes cr{0%,78%{opacity:0;transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(28px)}}
 @keyframes pop{to{transform:scale(1.15);opacity:0}}
 .tool .blk>div{animation:wob .5s infinite alternate}
 @keyframes wob{to{filter:brightness(1.2)}}
@@ -196,8 +204,8 @@ async function resolve(){let chain=0;S.chain=S.chain||0;
   const touch=(a,b)=>Math.abs(a.row-b.row)===1&&a.col<b.col+b.len&&b.col<a.col+a.len;
   for(let k=0;k<gone.length;k++){const z=gone[k];if(!z.bolt)continue;
    for(const b of S.blocks)if(!gone.includes(b)&&touch(z,b)){gone.push(b);shocked.push(b);zap=true}}
-  for(const b of gone)els.get(b.id)?.classList.add(shocked.includes(b)?'shock':'pop');
-  await sleep(zap?520:260);
+  for(const b of gone)shocked.includes(b)?shock(b):els.get(b.id)?.classList.add('pop');
+  await sleep(zap?680:260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
   let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
@@ -260,6 +268,21 @@ const FACES=[
  ['<path d="M11 10h6M23 10h6"/>'+dot(14,12)+dot(26,12)+'<path d="M17 18q4 1.5 7-1.5"/>',dot(14,12)+'<path d="M23 12h6M16 17q5 3 9-1"/>'],
  [dot(15,11,1.6)+dot(25,11,1.6)+blush(.45)+'<path d="M18 16q2 1.5 4 0"/>','<path d="M13 11q2 2 4 0M23 11q2 2 4 0M18 17q2 1.5 4 0"/>'+blush(.85)]
 ].map(([n,r])=>`<svg class="f" viewBox="0 0 40 24" fill="none" stroke="${D}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="n">${n}</g><g class="r">${r}</g></svg>`);
+function xray(L){const w=L*80,c=w/2,Wt='#fff';let g='';
+ if(L>=2){g+=`<path d="M${L>=3?18:10} 43H${w-(L>=3?18:10)}" stroke="${Wt}" stroke-width="3"/>`;
+  const rib=(x,d)=>`<path d="M${x} 39q${-2*d}-16 ${14*d}-18M${x} 47q${-2*d} 16 ${14*d} 18" stroke="${Wt}" stroke-width="2.5"/>`;
+  g+=rib(c-40,1)+rib(c+40,-1);
+  if(L>=3){g+=rib(c-54,1)+rib(c+54,-1);
+   for(let x=26;x<c-62;x+=14)g+=`<rect x="${x}" y="39" width="6" height="8" rx="2" fill="${Wt}"/><rect x="${w-x-6}" y="39" width="6" height="8" rx="2" fill="${Wt}"/>`;
+   for(const x of[14,w-14])g+=`<circle cx="${x}" cy="39" r="4" fill="${Wt}"/><circle cx="${x}" cy="47" r="4" fill="${Wt}"/>`}}
+ g+=`<g transform="translate(${c} 43)"><path d="M0 -30q-26 0-26 26q0 12 9 18v10h34v-10q9-6 9-18q0-26-26-26z" fill="${Wt}"/>
+  <path d="M-15 -14l9 9M-6 -14l-9 9M6 -14l9 9M15 -14l-9 9" stroke="${D}" stroke-width="3.5"/><path d="M0 0l-3 6h6z" fill="${D}"/>
+  <path d="M-12 16h24M-6 13v7M0 13v7M6 13v7" stroke="${D}" stroke-width="2"/></g>`;
+ return `<svg class="xr" viewBox="0 0 ${w} 86" fill="none" stroke-linecap="round" stroke-linejoin="round">${g}</svg>`}
+const CHAR=`<svg class="ch" viewBox="0 0 40 24" fill="none" stroke="${D}" stroke-width="2.4" stroke-linecap="round"><path d="M11 8l6 6M17 8l-6 6M23 8l6 6M29 8l-6 6M15 19q2.5-2 5 0t5 0"/><path d="M14 2q-2-3 0-6M26 1q2-3 0-6" stroke="#9a9a96" stroke-width="1.6" opacity=".8"/></svg>`;
+function shock(b){const el=els.get(b.id);if(!el)return;el.firstChild.insertAdjacentHTML('beforeend',xray(b.len)+CHAR);
+ let cr='';for(let k=0;k<3+b.len;k++)cr+=`<i class="cr" style="left:${8+Math.random()*80}%;animation-delay:${Math.random()*40}ms"></i>`;
+ el.insertAdjacentHTML('beforeend',cr);el.classList.add('shock')}
 function react(ids){for(const id of ids){const el=els.get(id);if(!el)continue;el.classList.add('react');setTimeout(()=>el.classList.remove('react'),550)}}
 function mk(b,parent){const el=document.createElement('div');el.className='blk k'+b.color+(b.len===1?' len1':'');
  el.style.setProperty('--bd',(-Math.random()*5).toFixed(2)+'s');el.style.setProperty('--d',b.col*18+'ms');
