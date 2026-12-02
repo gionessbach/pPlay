@@ -97,12 +97,20 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .wbar{width:min(640px,100%);margin:10px 0}
 .wbar .bar{height:10px;border-radius:5px}
 .wbar small{display:flex;justify-content:space-between;color:var(--sub);font-weight:700;margin-bottom:4px}
-.scene{width:min(640px,100%);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.bd{background:var(--panel);border-radius:14px;padding:10px;text-align:center;box-shadow:0 1px 4px #0002}
-.bd svg{width:100%;height:auto;max-height:130px}
-.bd b{display:block}.bd .st{color:var(--t);font-size:18px;letter-spacing:2px}
-.bd .btn{width:100%;margin-top:6px;font-size:15px}
-.lock{padding:40px 10px;text-align:center;color:var(--sub);font-size:18px;grid-column:1/-1}
+.scene{width:min(640px,100%);border-radius:18px;padding:10px 10px 0}
+.scene svg{width:100%;height:auto;display:block;max-height:46vh}
+.fl{width:min(640px,100%);margin-top:12px}
+.fl h3{margin:0 0 6px;font-size:17px}
+.er{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.er .sw{flex:none}.er span.n{width:96px}.er .bar{flex:1;height:8px;margin:0}
+.er .btn{height:40px;min-width:84px;font-size:14px;padding:0 8px}
+.er .btn.main{background:var(--t);color:var(--dark)}
+.lock{padding:30px 10px;text-align:center;color:var(--sub);font-size:17px}
+.bp{animation:bp .35s ease-out both;transform-box:fill-box;transform-origin:center bottom}
+@keyframes bp{0%{transform:translateY(-12px);opacity:0}70%{transform:translateY(1px);opacity:1}100%{transform:none}}
+.bf{animation:bf .55s ease-in-out both;animation-delay:var(--dl);transform-box:fill-box;transform-origin:center bottom}
+@keyframes bf{0%,100%{transform:none}40%{transform:translateY(-5px) scale(1.05,.94)}}
+.we{animation:blink 5s var(--bd) infinite;transform-box:fill-box;transform-origin:center}
 </style>
 </head>
 <body>
@@ -116,7 +124,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 <div class="stats">
  <div class="stat"><small id="best">Punkte</small><b id="score">0</b></div>
  <div class="stat"><small id="l2">Level 1</small><b id="v2">0</b><div class="bar" id="barW"><div id="bar"></div></div></div>
- <div class="stat"><small>Vorrat</small><b><span id="gems">0</span> ◆ · <span id="bricks">0</span> ▦</b></div>
+ <div class="stat"><small>Vorrat</small><b><span id="gems">0</span> ◆ · <span id="bricks">0</span> ★</b></div>
 </div>
 <div class="wrap">
  <div class="hint" id="hint"></div>
@@ -146,8 +154,9 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 </div></div>
 <div class="ov" id="ovWorld">
  <div class="wh"><button class="btn" id="wPrev">‹</button><h2 id="wName"></h2><button class="btn" id="wNext">›</button></div>
- <div class="wbar"><small><span id="wProg"></span><span><span id="wGems"></span> ◆ · <span id="wBricks"></span> ▦</span></small><div class="bar"><div id="wBar"></div></div></div>
+ <div class="wbar"><small><span id="wProg"></span><span><span id="wGems"></span> ◆ · <span id="wBricks"></span> ★</span></small><div class="bar"><div id="wBar"></div></div></div>
  <div class="scene" id="scene"></div>
+ <div class="fl" id="fl"></div>
  <button class="btn main" id="wPlay" style="margin-top:14px;width:min(640px,100%);height:52px">Spielen</button>
 </div>
 
@@ -385,51 +394,73 @@ $('mEndless').onclick=()=>start('endless');$('mDaily').onclick=()=>start('daily'
 $('mWorld').onclick=()=>{$('ovMenu').classList.remove('show');openWorld()};
 document.addEventListener('dblclick',e=>e.preventDefault());
 
-/* ---------- Welt ---------- */
-const AREAS=[{n:'Türkisbucht',bg:'#BFEFEB',a:'#1EC8C0'},{n:'Pilzwald',bg:'#F7D6E4',a:'#F28AC0'},{n:'Sonnendorf',bg:'#FFEFA8',a:'#F5B700'},
- {n:'Lavendelhügel',bg:'#E2D8F7',a:'#9B7BE0'},{n:'Eisberg',bg:'#D6E7FA',a:'#4A90E2'}];
-const BLD=['Haus','Baum','Turm','Pilz','Brunnen'],MAXL=3;
-let world=ls.get('world',null)||{lv:AREAS.map(()=>[0,0,0,0,0]),done:[]};
-let wa=0;
-const upCost=(a,l)=>(l+1)*20*(a+1);
-const areaDone=a=>world.lv[a].every(l=>l>=MAXL);
-const unlocked=a=>a===0||areaDone(a-1);
-function svg(type,l,ac){const D='#262625',L=Math.max(l,1);let s='';
- const st=l?'':' opacity=".18"';
- if(type===0){s=`<rect x="25" y="52" width="50" height="36" rx="3" fill="${ac}"/><polygon points="18,54 50,26 82,54" fill="${D}"/><rect x="44" y="68" width="12" height="20" rx="2" fill="${D}"/>`;
-  if(L>1)s+=`<rect x="62" y="30" width="8" height="16" fill="${D}"/><rect x="31" y="60" width="9" height="9" rx="2" fill="#fff"/><rect x="60" y="60" width="9" height="9" rx="2" fill="#fff"/>`;
-  if(L>2)s+=`<line x1="50" y1="26" x2="50" y2="8" stroke="${D}" stroke-width="2"/><polygon points="50,8 64,12 50,16" fill="${ac}"/>`}
- if(type===1){s=`<rect x="46" y="58" width="8" height="30" rx="2" fill="${D}"/><circle cx="50" cy="${L>1?42:50}" r="${12+L*6}" fill="#6CC24A"/>`;
-  if(L>1)s+=`<circle cx="36" cy="54" r="11" fill="#5AB03A"/><circle cx="64" cy="54" r="11" fill="#5AB03A"/>`;
-  if(L>2)s+=`<circle cx="42" cy="36" r="4" fill="${ac}"/><circle cx="58" cy="44" r="4" fill="${ac}"/><circle cx="50" cy="28" r="4" fill="${ac}"/>`}
- if(type===2){for(let i=0;i<L;i++)s+=`<rect x="${36+i*2}" y="${68-i*20}" width="${28-i*4}" height="20" rx="3" fill="${i%2?D:ac}"/><rect x="47" y="${74-i*20}" width="6" height="8" rx="1" fill="#fff"/>`;
-  if(L>2)s+=`<polygon points="40,28 50,10 60,28" fill="${D}"/>`}
- if(type===3){s=`<rect x="42" y="56" width="16" height="32" rx="6" fill="#F4EBDD"/><ellipse cx="50" cy="56" rx="${18+L*5}" ry="${12+L*3}" fill="${ac}"/>`;
-  if(L>1)s+=`<circle cx="42" cy="50" r="4" fill="#fff"/><circle cx="58" cy="48" r="5" fill="#fff"/>`;
-  if(L>2)s+=`<circle cx="50" cy="${44-L}" r="3.5" fill="#fff"/><rect x="47" y="74" width="6" height="10" rx="2" fill="${D}"/>`}
- if(type===4){s=`<ellipse cx="50" cy="80" rx="32" ry="9" fill="${D}"/><ellipse cx="50" cy="77" rx="26" ry="6" fill="#1EC8C0"/>`;
-  if(L>1)s+=`<rect x="45" y="46" width="10" height="32" rx="3" fill="${ac}"/><ellipse cx="50" cy="46" rx="16" ry="5" fill="${D}"/>`;
-  if(L>2)s+=`<path d="M50 44 Q36 24 28 70 M50 44 Q64 24 72 70" stroke="#1EC8C0" stroke-width="3" fill="none"/>`}
- return `<svg viewBox="0 0 100 96"><ellipse cx="50" cy="90" rx="40" ry="5" fill="#0001"/><g${st}>${s}</g></svg>`}
+/* ---------- Welt: ein Gebäude je Gebiet, Ebene für Ebene ---------- */
+const AREAS=[{n:'Türkisbucht',b:'Wohnhaus',bg:'#BFEFEB',w:14,fl:2,roof:'steil'},{n:'Pilzwald',b:'Pilzturm',bg:'#F7D6E4',w:8,fl:3,roof:'kappe'},
+ {n:'Sonnendorf',b:'Rathaus',bg:'#FFEFA8',w:18,fl:3,roof:'steil'},{n:'Lavendelhügel',b:'Leuchtturm',bg:'#E2D8F7',w:6,fl:4,roof:'lampe'},{n:'Eisberg',b:'Burg',bg:'#D6E7FA',w:20,fl:2,roof:'zinnen'}];
+// Farben je Bauteil: 0 Koralle Gesims/Mauer · 1 Gelb Türen/Licht · 2 Lila Fundament/Dach · 3 Blau Fenster · 4 Grün Pflanzen · 5 Rosa Deko
+const chunks=(r,x,w,c)=>{const o=[];while(w>0){const l=Math.min(4,w);o.push([r,x,l,c]);x+=l;w-=l}return o};
+function building(A){const w=A.w,x0=16-w/2,F=[];
+ F.push({n:'Fundament und Garten',e:[{n:'Fundament',b:chunks(0,x0-1,w+2,2)},{n:'Rasen',b:[...chunks(0,1,x0-3,4),...chunks(0,x0+w+2,31-(x0+w+2),4)]},
+  {n:'Büsche',b:[[1,2,2,4],[2,2,1,4],[1,x0+w+3,2,4],[2,x0+w+4,1,4]]},{n:'Blumen',b:[[1,x0-2,1,5],[1,x0+w+1,1,5]]}]});
+ for(let k=1;k<=A.fl;k++){const base=1+(k-1)*4,win=[],box=[];
+  const cnt=Math.max(1,Math.floor((w-2)/5)),gap=w/(cnt+1);
+  const xs=k===1?(w>=18?[x0+1,x0+5,x0+w-7,x0+w-3]:w>=10?[x0+1,x0+w-3]:[]):[...Array(cnt)].map((_,i)=>Math.round(x0+gap*(i+1)-1));
+  for(const x of xs){win.push([base+1,x,2,3],[base+2,x,2,3]);if(k>1)box.push([base,x,2,4])}
+  const e=[];if(k===1)e.push({n:'Tür',b:[[base,15,2,1],[base+1,15,2,1],[base+2,15,2,1]]});
+  if(win.length)e.push({n:'Fenster',b:win});if(box.length)e.push({n:'Blumenkästen',b:box});
+  e.push({n:'Gesims',b:chunks(base+3,x0,w,0)});
+  F.push({n:k===1?'Erdgeschoss':(k-1)+'. Obergeschoss',shell:[base,x0,w,4],e})}
+ const top=1+A.fl*4,R=[];
+ if(A.roof==='steil'){let r=top,ww=w+2,x=x0-1;while(ww>=2){R.push(...chunks(r,x,ww,2));r++;x+=2;ww-=4}
+  F.push({n:'Dach',e:[{n:'Dachziegel',b:R},{n:'Schornstein',b:[[top+1,x0+w-1,1,0],[top+2,x0+w-1,1,0]]},{n:'Wetterfahne',b:[[r,15,1,1]]}]})}
+ if(A.roof==='kappe'){const rows=[[w+6,0],[w+8,1],[w+6,2],[w+2,3],[w-2,4]];for(const[ww,d]of rows)R.push(...chunks(top+d,16-ww/2,ww,5));
+  F.push({n:'Pilzhut',e:[{n:'Hut',b:R},{n:'Tupfen',b:[[top+2,16-w/2-1,1,1],[top+3,16+1,1,1],[top+1,16+w/2,1,1]]},{n:'Spitze',b:[[top+5,15,2,4]]}]})}
+ if(A.roof==='lampe')F.push({n:'Laterne',e:[{n:'Galerie',b:chunks(top,x0-1,w+2,0)},{n:'Glas',b:[[top+1,x0,2,3],[top+1,x0+w-2,2,3],[top+2,x0,2,3],[top+2,x0+w-2,2,3]]},
+  {n:'Licht',b:[[top+1,x0+2,2,1],[top+2,x0+2,2,1]]},{n:'Kuppel',b:[...chunks(top+3,x0,w,2),...chunks(top+4,x0+1,w-2,2)]}]});
+ if(A.roof==='zinnen'){const m=[];for(let x=x0+4;x+2<=x0+w-4;x+=4)m.push([top,x,2,0]);
+  F.push({n:'Zinnen und Türme',e:[{n:'Zinnen',b:m},{n:'Türme',b:[...[0,1,2].flatMap(d=>[[top+d,x0,3,2],[top+d,x0+w-3,3,2]])]},{n:'Fahnen',b:[[top+3,x0+1,1,5],[top+3,x0+w-2,1,5]]}]})}
+ return F}
+const BLD=AREAS.map(building),flat=F=>F.flatMap(f=>f.e);
+let world=ls.get('world2',null)||{p:AREAS.map((a,i)=>flat(BLD[i]).map(()=>0)),done:[]};
+let wa=0,wLast=null,wFin=-1;
+const total=a=>flat(BLD[a]).reduce((s,e)=>s+e.b.length,0),placed=a=>world.p[a].reduce((s,v)=>s+v,0);
+const areaDone=a=>placed(a)>=total(a),unlocked=a=>a===0||areaDone(a-1);
+const bCost=(a,b)=>b[2]*3*(a+1);
+function eIdx(a,f,k){let i=0;for(let x=0;x<f;x++)i+=BLD[a][x].e.length;return i+k}
+const floorDone=(a,f)=>BLD[a][f].e.every((e,k)=>world.p[a][eIdx(a,f,k)]>=e.b.length);
+const curFloor=a=>{for(let f=0;f<BLD[a].length;f++)if(!floorDone(a,f))return f;return BLD[a].length};
+function wBlk(b,cls,st,H){const x=b[1]*10,y=H-(b[0]+1)*10,w=b[2]*10,cx=x+w/2,dx=b[2]===1?2:3;
+ return `<g class="${cls}" style="${st}"><rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="8.4" rx="2.2" fill="var(--c${b[3]})"/><rect x="${x+.8}" y="${y+7}" width="${w-1.6}" height="2.2" rx="1" fill="#000" opacity=".13"/>
+ <circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx-dx}" cy="${y+4.6}" r=".9" fill="#262625"/><circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx+dx}" cy="${y+4.6}" r=".9" fill="#262625"/></g>`}
+function scene(a){const F=BLD[a],cf=curFloor(a),rows=Math.max(...flat(F).flatMap(e=>e.b.map(b=>b[0])))+2,H=rows*10,dark=document.documentElement.dataset.theme==='dark';
+ let s=`<svg viewBox="0 0 320 ${H+4}">`;const ok=unlocked(a);
+ F.forEach((f,i)=>{if(f.shell&&(i<=cf||!ok)){const[r,x,w,h]=f.shell;s+=`<rect x="${x*10-2}" y="${H-(r+h)*10}" width="${w*10+4}" height="${h*10}" rx="3" fill="${dark?'#ffffff12':'#ffffffb0'}" ${i===cf&&ok?'stroke="var(--t)" stroke-dasharray="3 3"':''}/>`}});
+ s+=`<rect x="0" y="${H}" width="320" height="3" rx="1.5" fill="#6CC24A" opacity=".5"/>`;
+ F.forEach((f,i)=>{if(ok&&i>cf)return;f.e.forEach((e,k)=>{const n=ok?world.p[a][eIdx(a,i,k)]:0;e.b.forEach((b,j)=>{
+  if(j<n){const isL=wLast&&wLast[0]===a&&wLast[1]===eIdx(a,i,k)&&wLast[2]===j;s+=wBlk(b,i===wFin?'bf':isL?'bp':'',i===wFin?`--dl:${b[1]*22}ms`:'',H)}
+  else if(i===cf||!ok)s+=`<rect x="${b[1]*10+1.2}" y="${H-(b[0]+1)*10+1.2}" width="${b[2]*10-2.4}" height="7.6" rx="2" fill="none" stroke="${ok?'var(--t)':'var(--sub)'}" stroke-width=".8" stroke-dasharray="2 2" opacity="${ok?.9:.35}"/>`})})});
+ return s+'</svg>'}
 function worldRender(){
- const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa);
- $('wName').textContent=(ok?'':'🔒 ')+A.n;$('wPrev').disabled=wa===0;$('wNext').disabled=wa===AREAS.length-1;
- const sum=world.lv[wa].reduce((a,b)=>a+b,0),max=BLD.length*MAXL;
- $('wProg').textContent=`Ausbau ${sum}/${max}`;$('wBar').style.width=sum/max*100+'%';
+ const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa),F=BLD[wa],cf=curFloor(wa);
+ $('wName').textContent=(ok?'':'🔒 ')+A.n+' · '+A.b;$('wPrev').disabled=wa===0;$('wNext').disabled=wa===AREAS.length-1;
+ const sum=placed(wa),max=total(wa);$('wProg').textContent=`Ebene ${Math.min(cf+1,F.length)} von ${F.length} · ${sum}/${max} Bausteine`;$('wBar').style.width=sum/max*100+'%';
  $('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
- const sc=$('scene');sc.style.background=dark?A.bg+'26':A.bg;
- if(!ok){sc.innerHTML=`<div class="lock">🔒 Baue zuerst ${AREAS[wa-1].n} komplett aus.</div>`;return}
- sc.innerHTML=BLD.map((n,i)=>{const l=world.lv[wa][i],c=upCost(wa,l);
-  return `<div class="bd">${svg(i,l,A.a)}<b>${n}</b><div class="st">${'★'.repeat(l)}${'☆'.repeat(MAXL-l)}</div>${l<MAXL?`<button class="btn${wallet.bricks>=c?' main':''}" data-i="${i}" ${wallet.bricks<c?'disabled':''}>${l?'Ausbauen':'Bauen'} · ${c} ▦</button>`:'<button class="btn" disabled>Fertig</button>'}</div>`}).join('');
- sc.querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.i,c=upCost(wa,world.lv[wa][i]);
-  if(wallet.bricks<c)return;wallet.bricks-=c;world.lv[wa][i]++;
-  if(areaDone(wa)&&!world.done.includes(wa)){world.done.push(wa);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[wa].n+' fertig! +20 ◆'),50)}
-  saveWallet();ls.set('world',world);worldRender();hud()})}
+ const sc=$('scene');sc.style.background=dark?A.bg+'26':A.bg;sc.innerHTML=scene(wa);
+ if(!ok){$('fl').innerHTML=`<div class="lock">🔒 Baue zuerst das ${AREAS[wa-1].b} in ${AREAS[wa-1].n} fertig.</div>`;return}
+ if(cf>=F.length){$('fl').innerHTML=`<div class="lock">${A.b} fertig gebaut ✓</div>`;return}
+ $('fl').innerHTML=`<h3>${F[cf].n}</h3>`+F[cf].e.map((e,k)=>{const i=eIdx(wa,cf,k),n=world.p[wa][i],L=e.b.length,c=n<L?bCost(wa,e.b[n]):0;
+  return `<div class="er"><span class="sw" style="background:var(--c${e.b[0][3]})"></span><span class="n">${e.n}</span><div class="bar"><div style="width:${n/L*100}%"></div></div><span>${n}/${L}</span>${n<L?`<button class="btn${wallet.bricks>=c?' main':''}" data-i="${i}" ${wallet.bricks<c?'disabled':''}>+ ${c} ★</button>`:'<button class="btn" disabled>✓</button>'}</div>`}).join('');
+ $('fl').querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>buy(+bt.dataset.i))}
+function buy(i){const a=wa,e=flat(BLD[a])[i],n=world.p[a][i];if(n>=e.b.length)return;const c=bCost(a,e.b[n]);if(wallet.bricks<c)return;
+ const f0=curFloor(a);wallet.bricks-=c;world.p[a][i]++;wLast=[a,i,n];wFin=-1;
+ if(floorDone(a,f0)){wFin=f0;wLast=null;setTimeout(()=>alertBox(BLD[a][f0].n+' fertig!'),300)}
+ if(areaDone(a)&&!world.done.includes(a)){world.done.push(a);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[a].b+' fertig! +20 ◆'),900)}
+ saveWallet();ls.set('world2',world);worldRender();hud()}
 function alertBox(t){const d=document.createElement('div');d.className='float';d.style.position='fixed';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
-function openWorld(){wa=Math.max(0,AREAS.findIndex((a,i)=>unlocked(i)&&!areaDone(i)));if(wa<0)wa=AREAS.length-1;worldRender();$('ovWorld').classList.add('show')}
+function openWorld(){wLast=null;wFin=-1;wa=AREAS.findIndex((a,i)=>unlocked(i)&&!areaDone(i));if(wa<0)wa=AREAS.length-1;worldRender();$('ovWorld').classList.add('show')}
 $('bWorld').onclick=openWorld;
 $('wPlay').onclick=()=>{$('ovWorld').classList.remove('show');if(!started||S.over)openMenu()};
-$('wPrev').onclick=()=>{if(wa>0){wa--;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;worldRender()}};
+$('wPrev').onclick=()=>{if(wa>0){wa--;wLast=null;wFin=-1;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;wLast=null;wFin=-1;worldRender()}};
 
 applyTheme();{const lm=ls.get('lastMode','endless');if(loadGame(lm))started=true;else newGame('endless')}
 openMenu();
