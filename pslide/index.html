@@ -185,16 +185,16 @@ function newGame(){
  render();hud();
 }
 
-async function resolve(){let chain=0;
+async function resolve(){let chain=0;S.chain=S.chain||0;
  for(;;){if(settle()){render();await sleep(170)}
-  const f=fullRows();if(!f.length)break;chain++;
+  const f=fullRows();if(!f.length)break;chain++;S.chain++;
   const gone=S.blocks.filter(b=>f.includes(b.row));
   for(const b of gone)els.get(b.id)?.classList.add('pop');
   await sleep(260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
-  const pts=80*f.length*f.length*chain;S.score+=pts;S.cleared+=f.length;
-  const n=f.length*chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
+  const pts=80*f.length*f.length*S.chain;S.score+=pts;S.cleared+=f.length;
+  const n=f.length*S.chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
   levelCheck();render();hud();}
  if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
@@ -204,7 +204,7 @@ function levelCheck(){const L=lvOf(S.score);if(L<=S.level)return;
  setTimeout(()=>floatText('Level '+L+'!','+'+g+' ◆'+(up?' · Grundebene steigt':'')),450)}
 async function addRows(){const old=S.blocks.map(b=>b.id);pushRow();board.classList.add('push');render();react(old);await sleep(380);board.classList.remove('push');await resolve()}
 async function turn(addRow){
- S.busy=true;
+ S.busy=true;S.chain=0;
  await resolve();
  if(addRow)await addRows();
  for(let n=0;n<6&&!S.blocks.some(b=>b.row<0)&&height()<baseOf(S.level);n++)await addRows();
@@ -224,7 +224,7 @@ function gameOver(){S.over=true;
 $('bRev').onclick=async()=>{if(wallet.gems<REVIVE)return;wallet.gems-=REVIVE;saveWallet();
  $('ovEnd').classList.remove('show');S.revived=true;S.over=false;snap=null;
  const gone=S.blocks.filter(b=>b.row<4);for(const b of gone)els.get(b.id)?.classList.add('pop');
- await sleep(260);S.blocks=S.blocks.filter(b=>b.row>=4);render();S.busy=true;await resolve();S.busy=false;hud()};
+ await sleep(260);S.blocks=S.blocks.filter(b=>b.row>=4);render();S.busy=true;S.chain=0;await resolve();S.busy=false;hud()};
 $('bAgain').onclick=()=>{$('ovEnd').classList.remove('show');newGame()};
 $('bToWorld').onclick=()=>{$('ovEnd').classList.remove('show');newGame();openWorld()};
 
