@@ -187,14 +187,14 @@ function newGame(){
 
 async function resolve(){let chain=0;S.chain=S.chain||0;
  for(;;){if(settle()){render();await sleep(170)}
-  const f=fullRows();if(!f.length)break;chain++;S.chain++;
+  const f=fullRows();if(!f.length)break;chain++;
   const gone=S.blocks.filter(b=>f.includes(b.row));
   for(const b of gone)els.get(b.id)?.classList.add('pop');
   await sleep(260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
-  const pts=80*f.length*f.length*S.chain;S.score+=pts;S.cleared+=f.length;
-  const n=f.length*S.chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
+  let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
+  const n=S.chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
   levelCheck();render();hud();}
  if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
