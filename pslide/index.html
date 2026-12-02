@@ -87,6 +87,8 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .card h2{margin:0 0 6px;font-size:26px}.card p{margin:4px 0 14px;color:var(--sub)}
 .card .btn{width:100%;margin-top:8px;height:52px}
 .btn.main{background:var(--t);color:var(--dark)}
+.card .btn.mm{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.card .mm small{font-size:12px;font-weight:600;opacity:.75}
 .base{position:absolute;left:0;right:0;border-top:1px dashed var(--t);opacity:.3;pointer-events:none;transition:top .4s;z-index:1}
 /* Welt */
 #ovWorld{background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);flex-direction:column;justify-content:flex-start;overflow:auto}
@@ -128,15 +130,18 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 </div>
 
 <div class="ov" id="ovMenu"><div class="card">
- <h2>pSlide</h2><p>Schiebe Blöcke seitlich. Volle Reihen verschwinden – nach jedem Zug kommt unten eine neue Reihe. Mit Punkten steigst du im Level; ab Level 2, 4, 8 und 16 hebt sich die Grundebene (gestrichelte Linie). ◆ in Blöcken sind Edelsteine, abgeräumte Felder werden zu Bausteinen ▦ für deine Welt.</p>
- <button class="btn main" id="bNew">Neues Spiel</button>
- <button class="btn" id="bClose">Weiter</button>
+ <h2>pSlide</h2><p>Schiebe Blöcke seitlich – volle Reihen verschwinden, nach jedem Zug kommt unten eine neue Reihe.</p>
+ <button class="btn main mm" id="mEndless">Endlos<small id="sEndless"></small></button>
+ <button class="btn mm" id="mDaily">Tages-Challenge<small id="sDaily"></small></button>
+ <button class="btn mm" id="mHunt">Farb-Jagd<small id="sHunt"></small></button>
+ <button class="btn" id="mWorld">🏝 Welt</button>
+ <button class="btn" id="bClose">Zurück zum Spiel</button>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
  <h2 id="eT"></h2><p id="eP"></p>
  <button class="btn main" id="bRev"></button>
  <button class="btn" id="bAgain"></button>
- <button class="btn" id="bToWorld">🏝 Zur Welt</button>
+ <button class="btn" id="bToMenu">Hauptmenü</button>
 </div></div>
 <div class="ov" id="ovWorld">
  <div class="wh"><button class="btn" id="wPrev">‹</button><h2 id="wName"></h2><button class="btn" id="wNext">›</button></div>
@@ -166,12 +171,14 @@ $('bTheme').onclick=()=>{ls.set('theme',document.documentElement.dataset.theme==
 /* ---------- Logik ---------- */
 function grid(excl){const g=Array.from({length:H},()=>Array(W).fill(null));
  for(const b of S.blocks)if(b!==excl&&b.row>=0&&b.row<H)for(let i=0;i<b.len;i++)g[b.row][b.col+i]=b;return g}
-function rndLen(){const r=Math.random();return r<.3?1:r<.65?2:r<.9?3:4}
+let rng=Math.random;
+function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rndLen(){const r=rng();return r<.3?1:r<.65?2:r<.9?3:4}
 function genRow(){
  for(;;){const row=[];let c=0,f=0;
-  while(c<W){if(Math.random()<.25){c++;continue}
-   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),...(Math.random()<.1?{gem:true}:Math.random()<.02?{bolt:true}:{})});f+=len;c+=len;}
-  if(f===W){const k=Math.floor(Math.random()*row.length);f-=row[k].len;row.splice(k,1)}
+  while(c<W){if(rng()<.25){c++;continue}
+   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(rng()*COLORS),...(rng()<.1?{gem:true}:rng()<.02?{bolt:true}:{})});f+=len;c+=len;}
+  if(f===W){const k=Math.floor(rng()*row.length);f-=row[k].len;row.splice(k,1)}
   if(f>=3&&f<W)return row}}
 function settle(){let moved=false,ch=true;
  while(ch){ch=false;const bs=[...S.blocks].sort((a,b)=>b.row-a.row);
@@ -188,9 +195,15 @@ const lvStart=L=>Math.round(2000*(1.5**(L-1)-1));
 const lvOf=sc=>{let L=1;while(sc>=lvStart(L+1))L++;return L};
 const baseOf=L=>2+Math.min(4,Math.floor(Math.log2(L)));
 const height=()=>S.blocks.length?H-Math.min(...S.blocks.map(b=>b.row)):0;
-function newGame(){
- S={blocks:[],next:genRow(),score:0,revived:false,busy:false,over:false,level:1,cleared:0};
- const start=4;
+const dayKey=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+function dailyData(){const d=ls.get('daily',{day:0,best:0,streak:0,last:0});if(d.day!==dayKey()){d.day=dayKey();d.best=0}return d}
+const COLNAME=['rote','gelbe','lila','blaue','grüne','rosa'];
+function newGame(mode){mode=mode||S?.mode||'endless';
+ rng=mode==='daily'?seeded(dayKey()*7919):Math.random;
+ const hl=ls.get('hunt',1);
+ S={mode,blocks:[],next:genRow(),score:0,revived:false,busy:false,over:false,level:1,cleared:0,
+  hl,goalColor:(hl-1)%COLORS,goal:6+2*hl,got:0};
+ const start=mode==='hunt'?Math.min(3+Math.floor(hl/2),7):4;
  for(let i=0;i<start;i++)pushRow();
  for(;;){settle();const f=fullRows();if(!f.length)break;S.blocks=S.blocks.filter(b=>!f.includes(b.row))}
  for(const e of els.values())e.remove();els.clear();tool=null;snap=null;
@@ -207,14 +220,15 @@ async function resolve(){let chain=0;S.chain=S.chain||0;
   for(const b of gone)shocked.includes(b)?shock(b):els.get(b.id)?.classList.add('pop');
   await sleep(zap?680:260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
-  award(gone);
+  award(gone);if(S.mode==='hunt')S.got+=gone.filter(b=>b.color===S.goalColor).length;
   let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
   const n=S.chain;if(zap)floatText('Blitz!','×'+n+' · +'+pts);else if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
   levelCheck();render();hud();}
  if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
 
-function levelCheck(){const L=lvOf(S.score);if(L<=S.level)return;
+const baseNow=()=>S.mode==='hunt'?2:baseOf(S.level);
+function levelCheck(){if(S.mode==='hunt')return;const L=lvOf(S.score);if(L<=S.level)return;
  let g=0;for(let k=S.level+1;k<=L;k++)g+=k;const up=baseOf(L)>baseOf(S.level);S.level=L;wallet.gems+=g;saveWallet();
  setTimeout(()=>floatText('Level '+L+'!','+'+g+' ◆'+(up?' · Grundebene steigt':'')),450)}
 async function addRows(){const old=S.blocks.map(b=>b.id);pushRow();board.classList.add('push');render();react(old);await sleep(380);board.classList.remove('push');await resolve()}
@@ -222,30 +236,39 @@ async function turn(addRow){
  S.busy=true;S.chain=0;
  await resolve();
  if(addRow)await addRows();
- for(let n=0;n<6&&!S.blocks.some(b=>b.row<0)&&height()<baseOf(S.level);n++)await addRows();
+ for(let n=0;n<6&&!S.blocks.some(b=>b.row<0)&&height()<baseNow();n++)await addRows();
+ if(S.mode==='hunt'&&S.got>=S.goal){S.busy=false;return huntDone()}
  S.busy=false;
  if(S.blocks.some(b=>b.row<0))return gameOver();
  hud();
 }
 function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared})}
 
-function gameOver(){S.over=true;
- if(S.score>ls.get('best',0))ls.set('best',S.score);
- $('eT').textContent='Oben angekommen!';
- $('eP').textContent=`Level ${S.level} · ${S.score} Punkte · Rekord: ${ls.get('best',0)}`;
- $('bRev').hidden=S.revived;$('bRev').textContent=`Wiederbeleben · ${REVIVE} ◆`;$('bRev').disabled=wallet.gems<REVIVE;
- $('bAgain').textContent='Neues Spiel';
+function gameOver(){S.over=true;let p;
+ if(S.mode==='daily'){const d=dailyData();let extra='';
+  if(d.last!==dayKey()){d.streak=d.last===dayKey(-1)?d.streak+1:1;d.last=dayKey();wallet.gems+=5;saveWallet();extra=' · +5 ◆'}
+  if(S.score>d.best)d.best=S.score;ls.set('daily',d);
+  p=`${S.score} Punkte · Bestwert heute: ${d.best} · Serie: ${d.streak} ${d.streak===1?'Tag':'Tage'}${extra}`}
+ else if(S.mode==='hunt')p=`Farb-Jagd Level ${S.hl}: ${S.got} / ${S.goal} ${COLNAME[S.goalColor]} Blöcke`;
+ else{if(S.score>ls.get('best',0))ls.set('best',S.score);p=`Level ${S.level} · ${S.score} Punkte · Rekord: ${ls.get('best',0)}`}
+ $('eT').textContent='Oben angekommen!';$('eP').textContent=p;
+ $('bRev').hidden=S.revived||S.mode==='daily';$('bRev').textContent=`Wiederbeleben · ${REVIVE} ◆`;$('bRev').disabled=wallet.gems<REVIVE;
+ $('bAgain').textContent=S.mode==='hunt'?'Level neu starten':S.mode==='daily'?'Nochmal versuchen':'Neues Spiel';
+ $('ovEnd').classList.add('show');hud()}
+function huntDone(){S.over=true;ls.set('hunt',S.hl+1);wallet.gems+=5;saveWallet();
+ $('eT').textContent='Farb-Jagd Level '+S.hl+' geschafft!';$('eP').textContent='+5 ◆';
+ $('bRev').hidden=true;$('bAgain').textContent='Weiter zu Level '+(S.hl+1);
  $('ovEnd').classList.add('show');hud()}
 $('bRev').onclick=async()=>{if(wallet.gems<REVIVE)return;wallet.gems-=REVIVE;saveWallet();
  $('ovEnd').classList.remove('show');S.revived=true;S.over=false;snap=null;
  const gone=S.blocks.filter(b=>b.row<4);for(const b of gone)els.get(b.id)?.classList.add('pop');
  await sleep(260);S.blocks=S.blocks.filter(b=>b.row>=4);render();S.busy=true;S.chain=0;await resolve();S.busy=false;hud()};
 $('bAgain').onclick=()=>{$('ovEnd').classList.remove('show');newGame()};
-$('bToWorld').onclick=()=>{$('ovEnd').classList.remove('show');newGame();openWorld()};
+$('bToMenu').onclick=()=>{$('ovEnd').classList.remove('show');openMenu()};
 
 /* ---------- Hilfen ---------- */
 document.querySelectorAll('.tools .btn').forEach(bt=>bt.onclick=()=>{
- const t=bt.dataset.t;if(S.busy||S.over||wallet.gems<COST[t])return;
+ const t=bt.dataset.t;if(S.busy||S.over||S.mode==='daily'||wallet.gems<COST[t])return;
  if(t==='undo'){if(!snap)return;const o=JSON.parse(snap);Object.assign(S,o);snap=null;wallet.gems-=COST.undo;saveWallet();
   for(const e of els.values())e.remove();els.clear();tool=null;render();hud();return}
  tool=tool===t?null:t;render();hud()});
@@ -301,12 +324,15 @@ function render(){
 }
 function hud(){$('score').textContent=S.score;$('gems').textContent=wallet.gems;$('bricks').textContent=wallet.bricks;
  document.querySelectorAll('.tools .btn').forEach(bt=>{const t=bt.dataset.t;bt.classList.toggle('on',tool===t);
-  bt.disabled=wallet.gems<COST[t]||(t==='undo'&&!snap)||S.over});
+  bt.disabled=wallet.gems<COST[t]||(t==='undo'&&!snap)||S.over||S.mode==='daily'});
+ if(S.mode==='hunt'){$('best').textContent='Punkte';
+  $('l2').textContent='Farb-Jagd '+S.hl;$('v2').innerHTML=`<span class="sw" style="background:var(--c${S.goalColor})"></span>${Math.min(S.got,S.goal)} / ${S.goal}`;
+  $('bar').style.width=Math.min(100,S.got/S.goal*100)+'%';$('base').style.top=(H-baseNow())*10+'%';return}
  const a=lvStart(S.level),z=lvStart(S.level+1);
- $('best').textContent='Punkte · Rekord '+Math.max(ls.get('best',0),S.score);
+ $('best').textContent=S.mode==='daily'?'Heute · Bestwert '+Math.max(dailyData().best,S.score):'Punkte · Rekord '+Math.max(ls.get('best',0),S.score);
  $('l2').textContent='Level '+S.level;$('v2').textContent=(S.score-a)+' / '+(z-a);
  $('bar').style.width=Math.min(100,(S.score-a)/(z-a)*100)+'%';
- $('base').style.top=(H-baseOf(S.level))*10+'%'}
+ $('base').style.top=(H-baseNow())*10+'%'}
 function floatText(t,s){const d=document.createElement('div');d.className='float';d.innerHTML=t+(s?`<small>${s}</small>`:'');
  document.querySelector('.wrap').appendChild(d);setTimeout(()=>d.remove(),1100)}
 
@@ -334,9 +360,17 @@ function endDrag(){if(!drag)return;const{b,el,cw,mn,mx,dx}=drag;drag=null;
  if(moved)turn(true)}
 board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',endDrag);
 
-$('bMenu').onclick=()=>{$('ovMenu').classList.add('show')};
+let started=false;
+function openMenu(){const d=dailyData(),hl=ls.get('hunt',1);
+ $('sEndless').textContent='Rekord '+ls.get('best',0);
+ $('sDaily').textContent=(d.best?'Heute bester Wert '+d.best:'Heute noch nicht gespielt')+(d.streak&&d.last>=dayKey(-1)?' · Serie '+d.streak:'');
+ $('sHunt').innerHTML=`Level ${hl} · ${6+2*hl} <span class="sw" style="background:var(--c${(hl-1)%COLORS});width:10px;height:10px"></span> ${COLNAME[(hl-1)%COLORS]} Blöcke`;
+ $('bClose').hidden=!started||S.over;$('ovMenu').classList.add('show')}
+function start(m){$('ovMenu').classList.remove('show');started=true;newGame(m)}
+$('bMenu').onclick=openMenu;
 $('bClose').onclick=()=>$('ovMenu').classList.remove('show');
-$('bNew').onclick=()=>{$('ovMenu').classList.remove('show');newGame()};
+$('mEndless').onclick=()=>start('endless');$('mDaily').onclick=()=>start('daily');$('mHunt').onclick=()=>start('hunt');
+$('mWorld').onclick=()=>{$('ovMenu').classList.remove('show');openWorld()};
 document.addEventListener('dblclick',e=>e.preventDefault());
 
 /* ---------- Welt ---------- */
@@ -382,11 +416,11 @@ function worldRender(){
 function alertBox(t){const d=document.createElement('div');d.className='float';d.style.position='fixed';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 function openWorld(){wa=Math.max(0,AREAS.findIndex((a,i)=>unlocked(i)&&!areaDone(i)));if(wa<0)wa=AREAS.length-1;worldRender();$('ovWorld').classList.add('show')}
 $('bWorld').onclick=openWorld;
-$('wPlay').onclick=()=>$('ovWorld').classList.remove('show');
+$('wPlay').onclick=()=>{$('ovWorld').classList.remove('show');if(!started||S.over)openMenu()};
 $('wPrev').onclick=()=>{if(wa>0){wa--;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;worldRender()}};
 
 applyTheme();newGame();
-if(!ls.get('seen',false)){ls.set('seen',true);$('ovMenu').classList.add('show')}
+openMenu();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 </body>
