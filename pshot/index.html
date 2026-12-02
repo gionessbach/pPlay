@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="pShot">
+<meta name="theme-color" content="#1EC8C0">
+<title>pShot</title>
+<link rel="icon" id="fav">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#F5F3EE;--ink:#262625;--track:#E4E0D6;--card:#fff;--ov:rgba(245,243,238,.82)}
+body.dark{--bg:#1B1B1A;--ink:#F2F0EA;--track:#33322F;--card:#2A2A28;--ov:rgba(27,27,26,.82)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);transition:background .25s;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{height:60px;display:flex;align-items:center;gap:12px;padding:0 14px;max-width:600px;margin:0 auto;width:100%;box-sizing:border-box}
+header img{width:38px;height:38px;border-radius:9px}
+h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.3px}
+#lvl{font-weight:600;font-size:15px;opacity:.65;white-space:nowrap}
+.prog{flex:1;height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#1EC8C0;border-radius:5px;transition:width .2s}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:#262625;color:#1EC8C0;box-shadow:0 0 0 1px rgba(255,255,255,.12);font-size:22px;font-weight:700;flex:none}
+#wrap{flex:1;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--ov);z-index:5}
+.ov.on{display:flex}
+.card{background:var(--card);border-radius:24px;padding:28px 34px;text-align:center;box-shadow:0 10px 40px rgba(38,38,37,.15);max-width:80%}
+.card h2{margin:0 0 6px;font-size:26px}
+.card p{margin:0 0 20px;opacity:.7}
+.card button{background:#1EC8C0;color:#262625;border:0;border-radius:14px;font-size:18px;font-weight:700;padding:14px 30px;min-height:52px}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#262625;color:#1EC8C0;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <img id="logo" alt="">
+  <a href="../" style="color:inherit;text-decoration:none"><h1>pShot</h1></a>
+  <span id="lvl">Level 1</span>
+  <div class="prog"><i id="pb"></i></div>
+  <button class="ib" id="th" aria-label="Nachtmodus">☾</button>
+  <button class="ib" id="rs" aria-label="Neu starten">↻</button>
+ </header>
+ <div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="toast"></div>
+  <div class="ov" id="ov"><div class="card"><h2 id="ovT"></h2><p id="ovP"></p><button id="ovB"></button></div></div>
+ </div>
+</div>
+<script>
+// ---------- Icon ----------
+const ICON=(rx)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='${rx}' fill='#1EC8C0'/><circle cx='50' cy='29' r='13' fill='#262625'/><path d='M50 84V52M35 66l15-15 15 15' stroke='#262625' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+const svgUrl=s=>'data:image/svg+xml,'+encodeURIComponent(s);
+document.getElementById('fav').href=svgUrl(ICON(22));
+document.getElementById('logo').src=svgUrl(ICON(22));
+(()=>{return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0,180,180);
+ const png=c.toDataURL('image/png');document.getElementById('ati').href=png;
+ const mf={name:'pShot',short_name:'pShot',display:'standalone',background_color:'#F5F3EE',theme_color:'#1EC8C0',icons:[{src:png,sizes:'180x180',type:'image/png'}]};
+ document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));};im.src=svgUrl(ICON(0));})();
+
+// ---------- Konstanten ----------
+const COLORS=['#F0644B','#F59B2B','#FDD602','#5FBF6A','#9B6BD6','#4A9BE0','#E86FB0','#2BB7A8'];
+const FC=10,FV=8,PC=7,PR=8,SLOTS=5,MAXA=20; // MAXA: Höchstsumme beim Zusammenlegen
+const DIRS={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},DK=['U','D','L','R'],ANG={U:-Math.PI/2,D:Math.PI/2,L:Math.PI,R:0};
+const DARK='#262625';
+const THEMES={light:{field:'#EAE5D9',bar:'#E4DED0',slot:'#D6CEBC',line:'#262625',cstroke:'#fff',cfill:'#262625',shot:'#fff'},dark:{field:'#2A2A28',bar:'#2F2E2B',slot:'#423F39',line:'#F2F0EA',cstroke:'#1B1B1A',cfill:'#1EC8C0',shot:'#F2F0EA'}};let T=THEMES.light;
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+['level','theme'].forEach(k=>{try{if(localStorage.getItem('pShot.'+k)==null&&localStorage.getItem('mShot.'+k)!=null)localStorage.setItem('pShot.'+k,localStorage.getItem('mShot.'+k))}catch(e){}});
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*f);g=Math.round(g*f);b=Math.round(b*f);return `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`}
+
+// ---------- Level-Generator ----------
+function genLevel(lv){
+ const nCol=Math.min(4+Math.floor((lv-1)/2),8);
+ const pal=shuffle(COLORS.slice()).slice(0,nCol);
+ const nT=Math.min(22+lv*3,50);
+ const occ=[...Array(PR)].map(()=>Array(PC).fill(null));
+ const tiles=[];let tries=0;
+ // Rückwärts-Aufbau: jedes neue Teil hat freie Bahn gegenüber den schon gesetzten → immer lösbar
+ while(tiles.length<nT&&tries<30000){tries++;
+  const d=DK[rnd(4)],[dx,dy]=DIRS[d],len=Math.random()<.45?2:1,c=rnd(PC),r=rnd(PR),cells=[];let ok=true;
+  for(let k=0;k<len;k++){const cc=c-dx*k,rr=r-dy*k;if(cc<0||cc>=PC||rr<0||rr>=PR||occ[rr][cc]){ok=false;break}cells.push([cc,rr])}
+  if(!ok)continue;
+  let x=c+dx,y=r+dy;while(x>=0&&x<PC&&y>=0&&y<PR){if(occ[y][x]){ok=false;break}x+=dx;y+=dy}
+  if(!ok)continue;
+  const t={dir:d,cells,len,off:0,state:'in',shake:0};cells.forEach(([cc,rr])=>occ[rr][cc]=t);tiles.push(t);
+ }
+ shuffle(tiles.slice()).forEach((t,i)=>t.color=i<nCol?pal[i]:pal[rnd(nCol)]);
+ let sp=0;const maxSp=lv<2?0:Math.min(1+Math.floor(lv/3),4);
+ shuffle(tiles.slice()).forEach(t=>{if(sp<maxSp&&Math.random()<.25){t.special=true;sp++}});
+ tiles.forEach(t=>t.ammo=t.special?12:t.len*4);
+ const cnt={};tiles.forEach(t=>cnt[t.color]=(cnt[t.color]||0)+t.ammo);
+ const seq=[];let rem=0;for(const k in cnt)rem+=cnt[k];const total=rem;
+ while(rem>0){const ks=Object.keys(cnt).filter(k=>cnt[k]>0),k=ks[rnd(ks.length)],n=Math.min(cnt[k],3+rnd(6));for(let i=0;i<n;i++)seq.push(k);cnt[k]-=n;rem-=n}
+ const cols=[...Array(FC)].map(()=>[]);
+ seq.forEach((col,i)=>{const row=Math.floor(i/FC),c=row%2?FC-1-i%FC:i%FC;cols[c].push({color:col,c,y:row+FV*.7+c*.15,res:false})});
+ return {tiles,occ,cols,total,left:total,slots:Array(SLOTS).fill(null),proj:[],parts:[],bolts:[],combo:0,comboT:0,stuck:0,endT:0,over:false};
+}
+
+// ---------- Zustand ----------
+let level=store.get('pShot.level',1),st=genLevel(level);
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
+let W=0,H=0;const Lo={};
+function layout(){const r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ const cw=Math.min(W-24,560,(H-44)/1.97);Lo.cw=cw;Lo.ox=(W-cw)/2;Lo.cf=cw/FC;Lo.fh=FV*Lo.cf;Lo.bh=cw/6.2;Lo.sr=Lo.bh*.38;Lo.cp=cw/8;Lo.pw=PC*Lo.cp;
+ const tot=Lo.fh+10+Lo.bh+16+PR*Lo.cp;Lo.fx=Lo.ox;Lo.fy=Math.max(8,(H-tot)/2);Lo.by=Lo.fy+Lo.fh+10;Lo.px=Lo.ox+(cw-Lo.pw)/2;Lo.py=Lo.by+Lo.bh+16;}
+addEventListener('resize',layout);layout();
+const cellPos=(c,y)=>({x:Lo.fx+(c+.5)*Lo.cf,y:Lo.fy+Lo.fh-(y+.5)*Lo.cf});
+const slotPos=i=>({x:Lo.ox+Lo.cw*(i+.5)/SLOTS,y:Lo.by+Lo.bh/2});
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+function setHud(){$('lvl').textContent='Level '+level}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,900)}
+function overlay(t,p,b,fn){$('ovT').textContent=t;$('ovP').textContent=p;$('ovB').textContent=b;$('ovB').onclick=()=>{$('ov').classList.remove('on');fn()};$('ov').classList.add('on')}
+function restart(){st=genLevel(level);setHud()}
+$('rs').onclick=restart;setHud();
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const m=store.get('pShot.theme','auto'),d=m==='dark'||(m==='auto'&&mq.matches);document.body.classList.toggle('dark',d);T=d?THEMES.dark:THEMES.light;$('th').textContent=d?'☀':'☾';document.querySelector('meta[name=theme-color]').content=d?'#1B1B1A':'#1EC8C0'}
+$('th').onclick=()=>{store.set('pShot.theme',document.body.classList.contains('dark')?'light':'dark');applyTheme()};
+mq.addEventListener&&mq.addEventListener('change',applyTheme);applyTheme();
+
+// ---------- Eingabe ----------
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
+function tap(px,py){if(st.over)return;
+ const c=Math.floor((px-Lo.px)/Lo.cp),r=Math.floor((py-Lo.py)/Lo.cp);if(c<0||c>=PC||r<0||r>=PR)return;
+ const t=st.occ[r][c];if(!t||t.state!=='in')return;
+ const [dx,dy]=DIRS[t.dir],[fc,fr]=t.cells[0];let x=fc+dx,y=fr+dy;
+ while(x>=0&&x<PC&&y>=0&&y<PR){if(st.occ[y][x]){t.shake=.35;return}x+=dx;y+=dy}
+ const m=st.slots.find(x=>x&&!x.reserved&&x.color===t.color&&x.special===!!t.special&&x.ammo>0&&MAXA-x.ammo-x.incoming>0);
+ const need=m?t.ammo>MAXA-m.ammo-m.incoming:true,s=need?st.slots.indexOf(null):-1;
+ if(need&&s<0){t.shake=.35;toast('Ablage voll');return}
+ if(s>=0)st.slots[s]={reserved:true};if(m){m.incoming+=t.ammo;t.merge=m}
+ t.state='out';t.slot=s;t.cells.forEach(([cc,rr])=>st.occ[rr][cc]=null);
+}
+
+// ---------- Spiellogik ----------
+function findTarget(color,sx){let best=null,bd=1e9;
+ for(const col of st.cols){const b=col[0];if(b&&b.color===color&&!b.res&&b.y<FV-.4){const d=Math.abs(cellPos(b.c,0).x-sx);if(d<bd){bd=d;best=b}}}return best}
+function burst(x,y,color,n=7){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=80+Math.random()*180;st.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,life:.5,color,r:2+Math.random()*3})}}
+function destroy(cell){const col=st.cols[cell.c],i=col.indexOf(cell);if(i<0)return;col.splice(i,1);st.left--;const p=cellPos(cell.c,cell.y);burst(p.x,p.y,cell.color);st.combo++;st.comboT=1.4}
+function hit(p){const cell=p.cell,s=p.s;s.inflight--;
+ if(p.special&&s.ammo>0){ // Blitz: springt auf bis zu 2 verbundene gleichfarbige Felder
+  const col=st.cols[cell.c],i=col.indexOf(cell),chain=[],seen=new Set([cell]),q=[[cell.c,i]];
+  while(q.length&&chain.length<2&&s.ammo-chain.length>0){const [c,r]=q.shift();
+   for(const [nc,nr] of [[c-1,r],[c+1,r],[c,r+1],[c,r-1]]){const n=st.cols[nc]&&st.cols[nc][nr];
+    if(n&&!seen.has(n)&&!n.res&&n.color===cell.color&&n.y<FV-.4&&chain.length<2&&s.ammo-chain.length>0){seen.add(n);chain.push(n);q.push([nc,nr])}}}
+  const a=cellPos(cell.c,cell.y);
+  chain.forEach(n=>{s.ammo--;const b=cellPos(n.c,n.y);st.bolts.push({a,b,life:.18})});
+  destroy(cell);chain.forEach(destroy);
+ }else destroy(cell);
+}
+function update(dt){
+ // Puzzle-Teile
+ for(const t of st.tiles){if(t.shake>0)t.shake=Math.max(0,t.shake-dt);
+  if(t.state==='out'){t.off+=dt*16;if(t.off>PC+2){t.state='gone';let rest=t.ammo;const m=t.merge;
+   if(m){const fit=Math.min(rest,MAXA-m.ammo);m.ammo+=fit;m.incoming-=t.ammo;m.pop=.4;rest-=fit}
+   if(t.slot>=0)st.slots[t.slot]=rest>0?{color:t.color,ammo:rest,special:!!t.special,cd:.15,inflight:0,incoming:0,pop:0,fade:0}:null}}}
+ // Schützen
+ st.slots.forEach((s,i)=>{if(!s||s.reserved)return;s.pop=Math.min(1,s.pop+dt*6);s.cd-=dt;const sp=slotPos(i);
+  if(s.ammo>0&&s.cd<=0){const tg=findTarget(s.color,sp.x);if(tg){tg.res=true;s.ammo--;s.inflight++;s.cd=s.special?.07:.1;st.proj.push({x:sp.x,y:sp.y-Lo.sr,cell:tg,s,special:s.special})}}
+  if(s.ammo<=0&&s.inflight<=0&&!s.incoming){s.fade+=dt*5;if(s.fade>=1)st.slots[i]=null}});
+ // Geschosse
+ for(let k=st.proj.length-1;k>=0;k--){const p=st.proj[k],t=cellPos(p.cell.c,p.cell.y),dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy),step=1700*dt;
+  if(d<=step){st.proj.splice(k,1);hit(p)}else{p.x+=dx/d*step;p.y+=dy/d*step;p.a=Math.atan2(dy,dx)}}
+ // Schwerkraft
+ for(const col of st.cols)col.forEach((c,i)=>{if(c.y>i)c.y=Math.max(i,c.y-dt*(9+(c.y-i)*4))});
+ for(let k=st.parts.length-1;k>=0;k--){const p=st.parts[k];p.life-=dt;p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)st.parts.splice(k,1)}
+ for(let k=st.bolts.length-1;k>=0;k--){st.bolts[k].life-=dt;if(st.bolts[k].life<=0)st.bolts.splice(k,1)}
+ if(st.comboT>0){st.comboT-=dt;if(st.comboT<=0)st.combo=0}
+ $('pb').style.width=(100*(1-st.left/st.total))+'%';
+ if(st.over)return;
+ if(st.left===0&&!st.proj.length){st.endT+=dt;if(st.endT>.6){st.over=true;level++;store.set('pShot.level',level);
+  overlay('Geschafft!','Level '+(level-1)+' ist leer geschossen.','Weiter',restart)}return}
+ const full=st.slots.every(s=>s),fire=st.slots.some((s,i)=>s&&!s.reserved&&s.ammo>0&&findTarget(s.color,0)),slide=st.tiles.some(t=>t.state==='out');
+ if(full&&!fire&&!st.proj.length&&!slide){st.stuck+=dt;if(st.stuck>1.2){st.over=true;overlay('Ablage voll','Keiner der Schützen hat noch ein Ziel.','Nochmal',restart)}}else st.stuck=0;
+}
+
+// ---------- Zeichnen ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function hex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath()}
+function arrow(x,y,s,ang,col){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.5,s*.32);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(s,0);ctx.moveTo(s*.2,-s*.75);ctx.lineTo(s,0);ctx.lineTo(s*.2,s*.75);ctx.stroke();ctx.restore()}
+const ink=c=>c==='#FDD602'?DARK:'#fff';
+function draw(){
+ ctx.clearRect(0,0,W,H);const cf=Lo.cf;
+ // Feld
+ rr(Lo.fx-4,Lo.fy-4,Lo.cw+8,Lo.fh+8,18);ctx.fillStyle=T.field;ctx.fill();
+ ctx.save();rr(Lo.fx,Lo.fy,Lo.cw,Lo.fh,14);ctx.clip();
+ for(const col of st.cols)for(const c of col){if(c.y>FV+.5)break;const p=cellPos(c.c,c.y),r=cf*.43;
+  ctx.fillStyle=c.color;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(p.x-r*.3,p.y-r*.32,r*.28,0,7);ctx.fill()}
+ if(st.combo>=2){ctx.globalAlpha=Math.min(1,st.comboT*2);ctx.font=`800 ${cf*.9}px -apple-system,system-ui,sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.lineWidth=6;ctx.strokeStyle=T.cstroke;ctx.strokeText('Combo ×'+st.combo,Lo.fx+Lo.cw-12,Lo.fy+Lo.fh*.4);ctx.fillStyle=T.cfill;ctx.fillText('Combo ×'+st.combo,Lo.fx+Lo.cw-12,Lo.fy+Lo.fh*.4);ctx.globalAlpha=1}
+ ctx.restore();
+ // Ablage
+ rr(Lo.ox-4,Lo.by,Lo.cw+8,Lo.bh,Lo.bh/2);ctx.fillStyle=T.bar;ctx.fill();
+ st.slots.forEach((s,i)=>{const p=slotPos(i);ctx.fillStyle=T.slot;ctx.beginPath();ctx.arc(p.x,p.y,Lo.sr*.8,0,7);ctx.fill();
+  if(!s||s.reserved)return;const sc=(.6+.4*s.pop)*(1-s.fade*.5),r=Lo.sr*sc;ctx.globalAlpha=1-s.fade;
+  ctx.fillStyle=T.line;ctx.beginPath();ctx.moveTo(p.x-r*.25,p.y-r*.9);ctx.lineTo(p.x,p.y-r*1.35);ctx.lineTo(p.x+r*.25,p.y-r*.9);ctx.fill();
+  if(s.special){hex(p.x,p.y,r*1.12);ctx.fillStyle=s.color;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=T.line;ctx.stroke()}
+  else{rr(p.x-r,p.y-r,2*r,2*r,r*.35);ctx.fillStyle=s.color;ctx.fill()}
+  ctx.fillStyle=ink(s.color);ctx.font=`800 ${r*.9}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.ammo,p.x,p.y+1);ctx.globalAlpha=1});
+ // Geschosse
+ for(const p of st.proj){ctx.save();ctx.translate(p.x,p.y);ctx.rotate((p.a||-Math.PI/2)+Math.PI/2);ctx.fillStyle=p.special?'#FDD602':T.shot;ctx.strokeStyle=DARK;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,-cf*.28);ctx.lineTo(cf*.12,cf*.1);ctx.lineTo(-cf*.12,cf*.1);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ // Blitze
+ for(const b of st.bolts){ctx.globalAlpha=b.life/.18;ctx.strokeStyle='#FDD602';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(b.a.x,b.a.y);
+  for(let i=1;i<5;i++){const t=i/5;ctx.lineTo(b.a.x+(b.b.x-b.a.x)*t+(Math.random()-.5)*10,b.a.y+(b.b.y-b.a.y)*t+(Math.random()-.5)*10)}ctx.lineTo(b.b.x,b.b.y);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1}
+ for(const p of st.parts){ctx.globalAlpha=Math.max(0,p.life*2);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ // Puzzle
+ const cp=Lo.cp;
+ for(const t of st.tiles){if(t.state==='gone')continue;
+  let x0=1e9,y0=1e9,x1=-1,y1=-1;t.cells.forEach(([c,r])=>{x0=Math.min(x0,c);y0=Math.min(y0,r);x1=Math.max(x1,c);y1=Math.max(y1,r)});
+  const [dx,dy]=DIRS[t.dir],sh=t.shake>0?Math.sin(t.shake*60)*4*(t.shake/.35):0;
+  const x=Lo.px+x0*cp+3+dx*t.off*cp+sh,y=Lo.py+y0*cp+3+dy*t.off*cp,w=(x1-x0+1)*cp-6,h=(y1-y0+1)*cp-6;
+  if(t.state==='out')ctx.globalAlpha=Math.max(0,1-t.off/(PC+2));
+  rr(x,y+3,w,h,cp*.22);ctx.fillStyle=shade(t.color,.78);ctx.fill();
+  rr(x,y,w,h,cp*.22);ctx.fillStyle=t.color;ctx.fill();
+  if(t.special){rr(x+3,y+3,w-6,h-6,cp*.18);ctx.lineWidth=2.5;ctx.strokeStyle=T.line;ctx.stroke()}
+  arrow(x+w/2,y+h/2,Math.min(cp*.24*(t.len>1?1.5:1),Math.min(w,h)*.34+(t.len>1?cp*.12:0)),ANG[t.dir],ink(t.color));ctx.globalAlpha=1}
+}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>
