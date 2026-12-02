@@ -74,7 +74,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .card h2{margin:0 0 6px;font-size:26px}.card p{margin:4px 0 14px;color:var(--sub)}
 .card .btn{width:100%;margin-top:8px;height:52px}
 .btn.main{background:var(--t);color:var(--dark)}
-.modes{display:flex;gap:8px}.modes .btn{flex:1}
+.base{position:absolute;left:0;right:0;border-top:2px dashed var(--t);opacity:.55;pointer-events:none;transition:top .4s;z-index:1}
 /* Welt */
 #ovWorld{background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);flex-direction:column;justify-content:flex-start;overflow:auto}
 .wh{width:min(640px,100%);display:flex;align-items:center;gap:8px}
@@ -99,13 +99,13 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
  <button class="btn" id="bMenu" title="Menü">≡</button>
 </header>
 <div class="stats">
- <div class="stat"><small>Punkte</small><b id="score">0</b></div>
- <div class="stat"><small id="l2">Rekord</small><b id="v2">0</b><div class="bar" id="barW" hidden><div id="bar"></div></div></div>
+ <div class="stat"><small id="best">Punkte</small><b id="score">0</b></div>
+ <div class="stat"><small id="l2">Level 1</small><b id="v2">0</b><div class="bar" id="barW"><div id="bar"></div></div></div>
  <div class="stat"><small>Vorrat</small><b><span id="gems">0</span> ◆ · <span id="bricks">0</span> ▦</b></div>
 </div>
 <div class="wrap">
  <div class="hint" id="hint"></div>
- <div class="board" id="board"></div>
+ <div class="board" id="board"><div class="base" id="base"></div></div>
  <div class="next" id="next"></div>
 </div>
 <div class="tools">
@@ -116,8 +116,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 </div>
 
 <div class="ov" id="ovMenu"><div class="card">
- <h2>pSlide</h2><p>Schiebe Blöcke seitlich. Volle Reihen verschwinden – nach jedem Zug kommt unten eine neue Reihe. ◆ in Blöcken sind Edelsteine, abgeräumte Felder werden zu Bausteinen ▦ für deine Welt.</p>
- <div class="modes"><button class="btn" id="mE">Endlos</button><button class="btn" id="mL">Level</button></div>
+ <h2>pSlide</h2><p>Schiebe Blöcke seitlich. Volle Reihen verschwinden – nach jedem Zug kommt unten eine neue Reihe. Mit Punkten steigst du im Level; ab Level 2, 4, 8 und 16 hebt sich die Grundebene (gestrichelte Linie). ◆ in Blöcken sind Edelsteine, abgeräumte Felder werden zu Bausteinen ▦ für deine Welt.</p>
  <button class="btn main" id="bNew">Neues Spiel</button>
  <button class="btn" id="bClose">Weiter</button>
 </div></div>
@@ -173,12 +172,13 @@ function pushRow(){for(const b of S.blocks)b.row--;
  for(const n of S.next)S.blocks.push({id:uid++,row:H-1,...n});S.next=genRow()}
 function award(list){let g=0;for(const b of list){wallet.bricks+=b.len;if(b.gem){wallet.gems++;g++}}saveWallet();return g}
 
-function newGame(mode){
- mode=mode||S?.mode||ls.get('mode','endless');ls.set('mode',mode);
- const lvl=ls.get('level',1);
- S={mode,blocks:[],next:genRow(),score:0,revived:false,busy:false,over:false,level:lvl,cleared:0,
-  goalColor:(lvl-1)%COLORS,goal:mode==='level'?6+2*lvl:0,got:0};
- const start=mode==='level'?Math.min(3+Math.floor(lvl/2),7):4;
+const lvStart=L=>1000*(2**(L-1)-1);
+const lvOf=sc=>Math.floor(Math.log2(sc/1000+1))+1;
+const baseOf=L=>2+Math.min(4,Math.floor(Math.log2(L)));
+const height=()=>S.blocks.length?H-Math.min(...S.blocks.map(b=>b.row)):0;
+function newGame(){
+ S={blocks:[],next:genRow(),score:0,revived:false,busy:false,over:false,level:1,cleared:0};
+ const start=4;
  for(let i=0;i<start;i++)pushRow();
  for(;;){settle();const f=fullRows();if(!f.length)break;S.blocks=S.blocks.filter(b=>!f.includes(b.row))}
  for(const e of els.values())e.remove();els.clear();tool=null;snap=null;
@@ -193,35 +193,33 @@ async function resolve(){let chain=0;
   await sleep(260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
-  if(S.mode==='level')S.got+=gone.filter(b=>b.color===S.goalColor).length;
   const pts=80*f.length*f.length*chain;S.score+=pts;S.cleared+=f.length;
   const n=f.length*chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
-  render();hud();}
- if(chain&&S.blocks.length===0){S.score+=500;floatText('Toll!','leeres Brett +500');hud()}
+  levelCheck();render();hud();}
+ if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
 
-const won=()=>S.mode==='level'&&S.got>=S.goal;
+function levelCheck(){const L=lvOf(S.score);if(L<=S.level)return;
+ let g=0;for(let k=S.level+1;k<=L;k++)g+=k;const up=baseOf(L)>baseOf(S.level);S.level=L;wallet.gems+=g;saveWallet();
+ setTimeout(()=>floatText('Level '+L+'!','+'+g+' ◆'+(up?' · Grundebene steigt':'')),450)}
+async function addRows(){const old=S.blocks.map(b=>b.id);pushRow();board.classList.add('push');render();react(old);await sleep(380);board.classList.remove('push');await resolve()}
 async function turn(addRow){
  S.busy=true;
  await resolve();
- if(won()){S.busy=false;return levelDone()}
- if(addRow){const old=S.blocks.map(b=>b.id);pushRow();board.classList.add('push');render();react(old);await sleep(380);board.classList.remove('push');await resolve();if(won()){S.busy=false;return levelDone()}}
+ if(addRow)await addRows();
+ for(let n=0;n<6&&!S.blocks.some(b=>b.row<0)&&height()<baseOf(S.level);n++)await addRows();
  S.busy=false;
  if(S.blocks.some(b=>b.row<0))return gameOver();
  hud();
 }
-function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared,got:S.got})}
+function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared})}
 
 function gameOver(){S.over=true;
- if(S.mode==='endless'&&S.score>ls.get('best',0))ls.set('best',S.score);
+ if(S.score>ls.get('best',0))ls.set('best',S.score);
  $('eT').textContent='Oben angekommen!';
- $('eP').textContent=S.mode==='level'?`Level ${S.level}: ${S.got}/${S.goal} ${CNAME[S.goalColor]} Blöcke`:`Punkte: ${S.score} · Rekord: ${ls.get('best',0)}`;
+ $('eP').textContent=`Level ${S.level} · ${S.score} Punkte · Rekord: ${ls.get('best',0)}`;
  $('bRev').hidden=S.revived;$('bRev').textContent=`Wiederbeleben · ${REVIVE} ◆`;$('bRev').disabled=wallet.gems<REVIVE;
- $('bAgain').textContent=S.mode==='level'?'Level neu starten':'Neues Spiel';
- $('ovEnd').classList.add('show');hud()}
-function levelDone(){S.over=true;ls.set('level',S.level+1);wallet.gems+=5;saveWallet();
- $('eT').textContent='Level '+S.level+' geschafft!';$('eP').textContent=`${S.score} Punkte · +5 ◆`;
- $('bRev').hidden=true;$('bAgain').textContent='Weiter zu Level '+(S.level+1);
+ $('bAgain').textContent='Neues Spiel';
  $('ovEnd').classList.add('show');hud()}
 $('bRev').onclick=async()=>{if(wallet.gems<REVIVE)return;wallet.gems-=REVIVE;saveWallet();
  $('ovEnd').classList.remove('show');S.revived=true;S.over=false;snap=null;
@@ -274,10 +272,11 @@ function render(){
 function hud(){$('score').textContent=S.score;$('gems').textContent=wallet.gems;$('bricks').textContent=wallet.bricks;
  document.querySelectorAll('.tools .btn').forEach(bt=>{const t=bt.dataset.t;bt.classList.toggle('on',tool===t);
   bt.disabled=wallet.gems<COST[t]||(t==='undo'&&!snap)||S.over});
- if(S.mode==='level'){$('l2').textContent='Level '+S.level+' · Ziel';
-  $('v2').innerHTML=`<span class="sw" style="background:var(--c${S.goalColor})"></span>${Math.min(S.got,S.goal)} / ${S.goal}`;
-  $('barW').hidden=false;$('bar').style.width=Math.min(100,S.got/S.goal*100)+'%'}
- else{$('l2').textContent='Rekord';$('v2').textContent=Math.max(ls.get('best',0),S.score);$('barW').hidden=true}}
+ const a=lvStart(S.level),z=lvStart(S.level+1);
+ $('best').textContent='Punkte · Rekord '+Math.max(ls.get('best',0),S.score);
+ $('l2').textContent='Level '+S.level;$('v2').textContent=(S.score-a)+' / '+(z-a);
+ $('bar').style.width=Math.min(100,(S.score-a)/(z-a)*100)+'%';
+ $('base').style.top=(H-baseOf(S.level))*10+'%'}
 function floatText(t,s){const d=document.createElement('div');d.className='float';d.innerHTML=t+(s?`<small>${s}</small>`:'');
  document.querySelector('.wrap').appendChild(d);setTimeout(()=>d.remove(),1100)}
 
@@ -305,11 +304,9 @@ function endDrag(){if(!drag)return;const{b,el,cw,mn,mx,dx}=drag;drag=null;
  if(moved)turn(true)}
 board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',endDrag);
 
-$('bMenu').onclick=()=>{markMode();$('ovMenu').classList.add('show')};
+$('bMenu').onclick=()=>{$('ovMenu').classList.add('show')};
 $('bClose').onclick=()=>$('ovMenu').classList.remove('show');
-let pick;function markMode(m){pick=m||S.mode;$('mE').classList.toggle('on',pick==='endless');$('mL').classList.toggle('on',pick==='level')}
-$('mE').onclick=()=>markMode('endless');$('mL').onclick=()=>markMode('level');
-$('bNew').onclick=()=>{$('ovMenu').classList.remove('show');newGame(pick)};
+$('bNew').onclick=()=>{$('ovMenu').classList.remove('show');newGame()};
 document.addEventListener('dblclick',e=>e.preventDefault());
 
 /* ---------- Welt ---------- */
@@ -359,7 +356,7 @@ $('wPlay').onclick=()=>$('ovWorld').classList.remove('show');
 $('wPrev').onclick=()=>{if(wa>0){wa--;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;worldRender()}};
 
 applyTheme();newGame();
-if(!ls.get('seen',false)){ls.set('seen',true);markMode();$('ovMenu').classList.add('show')}
+if(!ls.get('seen',false)){ls.set('seen',true);$('ovMenu').classList.add('show')}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 </body>
