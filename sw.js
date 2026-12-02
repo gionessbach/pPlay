@@ -1,4 +1,4 @@
-const V='pplay-v7';
+const V='pplay-v8';
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png',
 'pslide/','pslide/index.html','pslide/manifest.json','pslide/icon-192.png','pslide/icon-512.png','pslide/apple-touch-icon.png',
 'pshot/','pshot/index.html','pshot/manifest.json','pshot/icon-192.png','pshot/icon-512.png','pshot/apple-touch-icon.png'];

@@ -74,7 +74,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .card h2{margin:0 0 6px;font-size:26px}.card p{margin:4px 0 14px;color:var(--sub)}
 .card .btn{width:100%;margin-top:8px;height:52px}
 .btn.main{background:var(--t);color:var(--dark)}
-.base{position:absolute;left:0;right:0;border-top:2px dashed var(--t);opacity:.55;pointer-events:none;transition:top .4s;z-index:1}
+.base{position:absolute;left:0;right:0;border-top:1px dashed var(--t);opacity:.3;pointer-events:none;transition:top .4s;z-index:1}
 /* Welt */
 #ovWorld{background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);flex-direction:column;justify-content:flex-start;overflow:auto}
 .wh{width:min(640px,100%);display:flex;align-items:center;gap:8px}
@@ -172,8 +172,8 @@ function pushRow(){for(const b of S.blocks)b.row--;
  for(const n of S.next)S.blocks.push({id:uid++,row:H-1,...n});S.next=genRow()}
 function award(list){let g=0;for(const b of list){wallet.bricks+=b.len;if(b.gem){wallet.gems++;g++}}saveWallet();return g}
 
-const lvStart=L=>1000*(2**(L-1)-1);
-const lvOf=sc=>Math.floor(Math.log2(sc/1000+1))+1;
+const lvStart=L=>Math.round(2000*(1.5**(L-1)-1));
+const lvOf=sc=>{let L=1;while(sc>=lvStart(L+1))L++;return L};
 const baseOf=L=>2+Math.min(4,Math.floor(Math.log2(L)));
 const height=()=>S.blocks.length?H-Math.min(...S.blocks.map(b=>b.row)):0;
 function newGame(){
