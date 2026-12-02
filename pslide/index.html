@@ -23,7 +23,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 body{display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
 header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;text-decoration:none;color:var(--txt)}
-.logo i{width:34px;height:34px;border-radius:9px;background:var(--t);display:grid;place-items:center;font-style:normal;color:var(--dark);font-size:16px}
+.logo img{width:34px;height:34px;border-radius:9px}
+.btn.back{display:grid;place-items:center;text-decoration:none;font-size:30px;line-height:1;padding:0 0 4px}
 .sp{flex:1}
 .btn{min-width:44px;height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--txt);font:inherit;font-weight:700;font-size:17px;padding:0 12px;box-shadow:0 1px 3px #0002;cursor:pointer}
 .btn.on{background:var(--t);color:var(--dark)}
@@ -82,7 +83,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 </head>
 <body>
 <header>
- <a class="logo" href="../"><i>◀︎</i>pSlide</a>
+ <a class="btn back" href="../" title="Zurück zu pPlay">‹</a><span class="logo"><img src="icon-192.png" alt="">pSlide</span>
  <span class="sp"></span>
  <button class="btn" id="bWorld" title="Welt">🏝</button>
  <button class="btn" id="bTheme" title="Nachtmodus">☾</button>

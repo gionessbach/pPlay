@@ -1,2 +1,2 @@
-{"name":"pSlide","short_name":"pSlide","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#E9F8F7","theme_color":"#1EC8C0",
+{"name":"pSlide","short_name":"pSlide","start_url":"./","scope":"../","display":"standalone","orientation":"any","background_color":"#E9F8F7","theme_color":"#1EC8C0",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
