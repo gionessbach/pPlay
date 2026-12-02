@@ -105,6 +105,9 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .er .sw{flex:none}.er span.n{width:96px}.er .bar{flex:1;height:8px;margin:0}
 .er .btn{height:40px;min-width:84px;font-size:14px;padding:0 8px}
 .er .btn.main{background:var(--t);color:var(--dark)}
+.scene.pano{overflow-x:auto;padding:0;-webkit-overflow-scrolling:touch}
+.scene.pano svg{height:min(28vh,230px);width:auto;max-height:none;max-width:none}
+.ovw{cursor:pointer}.ovw:active{opacity:.7}
 .lock{padding:30px 10px;text-align:center;color:var(--sub);font-size:17px}
 .bp{animation:bp .35s ease-out both;transform-box:fill-box;transform-origin:center bottom}
 @keyframes bp{0%{transform:translateY(-12px);opacity:0}70%{transform:translateY(1px);opacity:1}100%{transform:none}}
@@ -153,10 +156,11 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
  <button class="btn" id="bToMenu">Hauptmenü</button>
 </div></div>
 <div class="ov" id="ovWorld">
- <div class="wh"><button class="btn" id="wPrev">‹</button><h2 id="wName"></h2><button class="btn" id="wNext">›</button></div>
+ <div class="wh"><button class="btn" id="wPrev">‹</button><h2 id="wName"></h2><button class="btn" id="wNext" style="visibility:hidden">›</button></div>
  <div class="wbar"><small><span id="wProg"></span><span><span id="wGems"></span> ◆ · <span id="wBricks"></span> ★</span></small><div class="bar"><div id="wBar"></div></div></div>
  <div class="scene" id="scene"></div>
  <div class="fl" id="fl"></div>
+ <div class="fl" id="wAll" hidden><button class="btn main" id="wBuyAll" style="width:100%;height:48px"></button></div>
  <button class="btn main" id="wPlay" style="margin-top:14px;width:min(640px,100%);height:52px">Spielen</button>
 </div>
 
@@ -420,47 +424,79 @@ function building(A){const w=A.w,x0=16-w/2,F=[];
  if(A.roof==='zinnen'){const m=[];for(let x=x0+4;x+2<=x0+w-4;x+=4)m.push([top,x,2,0]);
   F.push({n:'Zinnen und Türme',e:[{n:'Zinnen',b:m},{n:'Türme',b:[...[0,1,2].flatMap(d=>[[top+d,x0,3,2],[top+d,x0+w-3,3,2]])]},{n:'Fahnen',b:[[top+3,x0+1,1,5],[top+3,x0+w-2,1,5]]}]})}
  return F}
-const BLD=AREAS.map(building),flat=F=>F.flatMap(f=>f.e);
-let world=ls.get('world2',null)||{p:AREAS.map((a,i)=>flat(BLD[i]).map(()=>0)),done:[]};
-let wa=0,wLast=null,wFin=-1;
+// feiner auflösen: jedes Feld → 3 schmale Spalten × 2 Reihen (≈ 5× so viele Bausteine)
+const SX=3,SY=2,CW=10/SX,CH=10/SY;
+function refine(F){return F.map(f=>({n:f.n,shell:f.shell&&[f.shell[0]*SY,f.shell[1]*SX,f.shell[2]*SX,f.shell[3]*SY],
+ e:f.e.map(e=>({n:e.n,b:e.b.flatMap(b=>[0,1].flatMap(d=>chunks(b[0]*SY+d,b[1]*SX,b[2]*SX,b[3])))}))}))}
+const BLD=AREAS.map(a=>refine(building(a))),flat=F=>F.flatMap(f=>f.e);
+let world=ls.get('world3',null)||{p:AREAS.map((a,i)=>flat(BLD[i]).map(()=>0)),done:[]};
+let wa=-1,wLast=null,wFin=-1;
 const total=a=>flat(BLD[a]).reduce((s,e)=>s+e.b.length,0),placed=a=>world.p[a].reduce((s,v)=>s+v,0);
 const areaDone=a=>placed(a)>=total(a),unlocked=a=>a===0||areaDone(a-1);
-const bCost=(a,b)=>b[2]*3*(a+1);
+const bCost=(a,b)=>Math.ceil(b[2]*2.5*(a+1));
 function eIdx(a,f,k){let i=0;for(let x=0;x<f;x++)i+=BLD[a][x].e.length;return i+k}
 const floorDone=(a,f)=>BLD[a][f].e.every((e,k)=>world.p[a][eIdx(a,f,k)]>=e.b.length);
 const curFloor=a=>{for(let f=0;f<BLD[a].length;f++)if(!floorDone(a,f))return f;return BLD[a].length};
-function wBlk(b,cls,st,H){const x=b[1]*10,y=H-(b[0]+1)*10,w=b[2]*10,cx=x+w/2,dx=b[2]===1?2:3;
- return `<g class="${cls}" style="${st}"><rect x="${x+.8}" y="${y+.8}" width="${w-1.6}" height="8.4" rx="2.2" fill="var(--c${b[3]})"/><rect x="${x+.8}" y="${y+7}" width="${w-1.6}" height="2.2" rx="1" fill="#000" opacity=".13"/>
- <circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx-dx}" cy="${y+4.6}" r=".9" fill="#262625"/><circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx+dx}" cy="${y+4.6}" r=".9" fill="#262625"/></g>`}
-function scene(a){const F=BLD[a],cf=curFloor(a),rows=Math.max(...flat(F).flatMap(e=>e.b.map(b=>b[0])))+2,H=rows*10,dark=document.documentElement.dataset.theme==='dark';
- let s=`<svg viewBox="0 0 320 ${H+4}">`;const ok=unlocked(a);
- F.forEach((f,i)=>{if(f.shell&&(i<=cf||!ok)){const[r,x,w,h]=f.shell;s+=`<rect x="${x*10-2}" y="${H-(r+h)*10}" width="${w*10+4}" height="${h*10}" rx="3" fill="${dark?'#ffffff12':'#ffffffb0'}" ${i===cf&&ok?'stroke="var(--t)" stroke-dasharray="3 3"':''}/>`}});
- s+=`<rect x="0" y="${H}" width="320" height="3" rx="1.5" fill="#6CC24A" opacity=".5"/>`;
+const rowsOf=a=>Math.max(...flat(BLD[a]).flatMap(e=>e.b.map(b=>b[0])))+1;
+function wBlk(b,cls,st,H,eyes){const x=b[1]*CW,y=H-(b[0]+1)*CH,w=b[2]*CW,cx=x+w/2;
+ let s=`<g class="${cls}" style="${st}"><rect x="${x+.35}" y="${y+.35}" width="${w-.7}" height="${CH-.7}" rx="1.2" fill="var(--c${b[3]})"/><rect x="${x+.35}" y="${y+CH-1.6}" width="${w-.7}" height="1.2" rx=".6" fill="#000" opacity=".13"/>`;
+ if(eyes&&b[2]>=3)s+=`<circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx-1.5}" cy="${y+2.3}" r=".5" fill="#262625"/><circle class="we" style="--bd:-${(Math.random()*5).toFixed(2)}s" cx="${cx+1.5}" cy="${y+2.3}" r=".5" fill="#262625"/>`;
+ return s+'</g>'}
+// zeichnet Gebäude a; H = Bodenhöhe in Einheiten; detail = mit Geistern/Animation
+function bDraw(a,H,detail){const F=BLD[a],ok=unlocked(a),cf=curFloor(a),dark=document.documentElement.dataset.theme==='dark';let s='';
+ F.forEach((f,i)=>{if(f.shell&&(i<=cf||!ok)){const[r,x,w,h]=f.shell;s+=`<rect x="${x*CW-1.5}" y="${H-(r+h)*CH}" width="${w*CW+3}" height="${h*CH}" rx="3" fill="${dark?'#ffffff12':'#ffffffb0'}" ${detail&&i===cf&&ok?'stroke="var(--t)" stroke-dasharray="3 3"':''}/>`}});
  F.forEach((f,i)=>{if(ok&&i>cf)return;f.e.forEach((e,k)=>{const n=ok?world.p[a][eIdx(a,i,k)]:0;e.b.forEach((b,j)=>{
-  if(j<n){const isL=wLast&&wLast[0]===a&&wLast[1]===eIdx(a,i,k)&&wLast[2]===j;s+=wBlk(b,i===wFin?'bf':isL?'bp':'',i===wFin?`--dl:${b[1]*22}ms`:'',H)}
-  else if(i===cf||!ok)s+=`<rect x="${b[1]*10+1.2}" y="${H-(b[0]+1)*10+1.2}" width="${b[2]*10-2.4}" height="7.6" rx="2" fill="none" stroke="${ok?'var(--t)':'var(--sub)'}" stroke-width=".8" stroke-dasharray="2 2" opacity="${ok?.9:.35}"/>`})})});
- return s+'</svg>'}
-function worldRender(){
- const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa),F=BLD[wa],cf=curFloor(wa);
- $('wName').textContent=(ok?'':'🔒 ')+A.n+' · '+A.b;$('wPrev').disabled=wa===0;$('wNext').disabled=wa===AREAS.length-1;
+  if(j<n){const isL=detail&&wLast&&wLast[0]===a&&wLast[1]===eIdx(a,i,k)&&j>=wLast[2]&&j<wLast[3];
+   s+=wBlk(b,detail&&i===wFin?'bf':isL?'bp':'',detail&&i===wFin?`--dl:${b[1]*8}ms`:isL?`animation-delay:${(j-wLast[2])*25}ms`:'',H,detail)}
+  else if(detail?(i===cf||!ok):!ok)s+=`<rect x="${b[1]*CW+.6}" y="${H-(b[0]+1)*CH+.6}" width="${b[2]*CW-1.2}" height="${CH-1.2}" rx="1" fill="none" stroke="${ok?'var(--t)':'var(--sub)'}" stroke-width=".5" stroke-dasharray="1.5 1.5" opacity="${ok?.9:.3}"/>`})})});
+ return s}
+function overview(){const W=AREAS.map(A=>(A.w+12)*10),X=[],tot=W.reduce((a,b)=>a+b,0);let x=0;for(const w of W){X.push(x);x+=w}
+ const H=Math.max(...AREAS.map((A,a)=>rowsOf(a)))*CH+6,dark=document.documentElement.dataset.theme==='dark';
+ let s=`<svg viewBox="0 0 ${tot} ${H+26}">`;
+ AREAS.forEach((A,a)=>{const off=(16-A.w/2-6)*10,pct=Math.round(placed(a)/total(a)*100);
+  s+=`<g class="ovw" data-a="${a}"><rect x="${X[a]}" y="0" width="${W[a]}" height="${H+3}" fill="${dark?A.bg+'26':A.bg}"/>
+   <svg x="${X[a]}" y="0" width="${W[a]}" height="${H+3}" viewBox="${off} 0 ${W[a]} ${H+3}" overflow="hidden">${bDraw(a,H,false)}</svg>
+   <text x="${X[a]+W[a]/2}" y="${H+20}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--txt)">${unlocked(a)?'':'🔒 '}${A.b} ${unlocked(a)?pct+' %':''}</text></g>`});
+ return s+`<rect x="0" y="${H}" width="${tot}" height="3" fill="#6CC24A" opacity=".6"/></svg>`}
+function worldRender(){$('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
+ const sc=$('scene');
+ if(wa<0){$('wName').textContent='Welt';$('wPrev').style.visibility='hidden';
+  const sum=AREAS.reduce((s,a,i)=>s+placed(i),0),max=AREAS.reduce((s,a,i)=>s+total(i),0);
+  $('wProg').textContent=`${world.done.length} von ${AREAS.length} Gebäuden · ${sum}/${max} Bausteine`;$('wBar').style.width=sum/max*100+'%';
+  sc.style.background='transparent';sc.classList.add('pano');sc.innerHTML=overview();
+  {const c=AREAS.findIndex((x,i)=>unlocked(i)&&!areaDone(i)),g=sc.querySelector(`.ovw[data-a="${c<0?0:c}"]`);if(g)requestAnimationFrame(()=>{const r=g.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left-q.left-(q.width-r.width)/2})}$('fl').innerHTML='<div class="lock" style="padding:14px">Tippe auf ein Gebäude, um daran weiterzubauen.</div>';$('wAll').hidden=true;
+  sc.querySelectorAll('.ovw').forEach(g=>g.onclick=()=>{wa=+g.dataset.a;wLast=null;wFin=-1;worldRender()});return}
+ const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa),F=BLD[wa],cf=curFloor(wa),H=rowsOf(wa)*CH+CH;
+ $('wName').textContent=(ok?'':'🔒 ')+A.n+' · '+A.b;$('wPrev').style.visibility='visible';
  const sum=placed(wa),max=total(wa);$('wProg').textContent=`Ebene ${Math.min(cf+1,F.length)} von ${F.length} · ${sum}/${max} Bausteine`;$('wBar').style.width=sum/max*100+'%';
- $('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
- const sc=$('scene');sc.style.background=dark?A.bg+'26':A.bg;sc.innerHTML=scene(wa);
+ sc.classList.remove('pano');sc.style.background=dark?A.bg+'26':A.bg;sc.innerHTML=`<svg viewBox="0 0 320 ${H+4}">${bDraw(wa,H,true)}<rect x="0" y="${H}" width="320" height="3" rx="1.5" fill="#6CC24A" opacity=".5"/></svg>`;
+ $('wAll').hidden=true;
  if(!ok){$('fl').innerHTML=`<div class="lock">🔒 Baue zuerst das ${AREAS[wa-1].b} in ${AREAS[wa-1].n} fertig.</div>`;return}
  if(cf>=F.length){$('fl').innerHTML=`<div class="lock">${A.b} fertig gebaut ✓</div>`;return}
  $('fl').innerHTML=`<h3>${F[cf].n}</h3>`+F[cf].e.map((e,k)=>{const i=eIdx(wa,cf,k),n=world.p[wa][i],L=e.b.length,c=n<L?bCost(wa,e.b[n]):0;
   return `<div class="er"><span class="sw" style="background:var(--c${e.b[0][3]})"></span><span class="n">${e.n}</span><div class="bar"><div style="width:${n/L*100}%"></div></div><span>${n}/${L}</span>${n<L?`<button class="btn${wallet.bricks>=c?' main':''}" data-i="${i}" ${wallet.bricks<c?'disabled':''}>+ ${c} ★</button>`:'<button class="btn" disabled>✓</button>'}</div>`}).join('');
- $('fl').querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>buy(+bt.dataset.i))}
-function buy(i){const a=wa,e=flat(BLD[a])[i],n=world.p[a][i];if(n>=e.b.length)return;const c=bCost(a,e.b[n]);if(wallet.bricks<c)return;
- const f0=curFloor(a);wallet.bricks-=c;world.p[a][i]++;wLast=[a,i,n];wFin=-1;
+ $('fl').querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>buy(+bt.dataset.i,1));
+ const rest=F[cf].e.reduce((s,e,k)=>{const i=eIdx(wa,cf,k);return s+e.b.slice(world.p[wa][i]).reduce((t,b)=>t+bCost(wa,b),0)},0);
+ $('wAll').hidden=false;$('wBuyAll').textContent=wallet.bricks>=rest?`Ebene fertig bauen · ${rest} ★`:`So weit die Sterne reichen (${rest} ★ für die Ebene)`;
+ $('wBuyAll').disabled=!F[cf].e.some((e,k)=>{const i=eIdx(wa,cf,k),n=world.p[wa][i];return n<e.b.length&&wallet.bricks>=bCost(wa,e.b[n])})}
+function buy(i,max){const a=wa,e=flat(BLD[a])[i],n0=world.p[a][i];let n=n0;
+ while(n<e.b.length&&n-n0<max&&wallet.bricks>=bCost(a,e.b[n])){wallet.bricks-=bCost(a,e.b[n]);n++}
+ if(n===n0)return false;const f0=curFloor(a);world.p[a][i]=n;wLast=[a,i,n0,n];wFin=-1;
  if(floorDone(a,f0)){wFin=f0;wLast=null;setTimeout(()=>alertBox(BLD[a][f0].n+' fertig!'),300)}
  if(areaDone(a)&&!world.done.includes(a)){world.done.push(a);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[a].b+' fertig! +20 ◆'),900)}
- saveWallet();ls.set('world2',world);worldRender();hud()}
+ saveWallet();ls.set('world3',world);worldRender();hud();return true}
+$('wBuyAll').onclick=()=>{const a=wa,cf=curFloor(a);if(cf>=BLD[a].length)return;const f0=cf;let first=null;
+ const marks=[];BLD[a][cf].e.forEach((e,k)=>{const i=eIdx(a,cf,k),n0=world.p[a][i];let n=n0;
+  while(n<e.b.length&&wallet.bricks>=bCost(a,e.b[n])){wallet.bricks-=bCost(a,e.b[n]);n++}world.p[a][i]=n;if(n>n0)marks.push([a,i,n0,n])});
+ if(!marks.length)return;wLast=marks.length===1?marks[0]:null;wFin=floorDone(a,f0)?f0:-1;
+ if(wFin>=0)setTimeout(()=>alertBox(BLD[a][f0].n+' fertig!'),300);
+ if(areaDone(a)&&!world.done.includes(a)){world.done.push(a);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[a].b+' fertig! +20 ◆'),900)}
+ saveWallet();ls.set('world3',world);worldRender();hud()};
 function alertBox(t){const d=document.createElement('div');d.className='float';d.style.position='fixed';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
-function openWorld(){wLast=null;wFin=-1;wa=AREAS.findIndex((a,i)=>unlocked(i)&&!areaDone(i));if(wa<0)wa=AREAS.length-1;worldRender();$('ovWorld').classList.add('show')}
+function openWorld(){wLast=null;wFin=-1;wa=-1;worldRender();$('ovWorld').classList.add('show')}
 $('bWorld').onclick=openWorld;
 $('wPlay').onclick=()=>{$('ovWorld').classList.remove('show');if(!started||S.over)openMenu()};
-$('wPrev').onclick=()=>{if(wa>0){wa--;wLast=null;wFin=-1;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;wLast=null;wFin=-1;worldRender()}};
+$('wPrev').onclick=()=>{wa=-1;wLast=null;wFin=-1;worldRender()};
 
 applyTheme();{const lm=ls.get('lastMode','endless');if(loadGame(lm))started=true;else newGame('endless')}
 openMenu();
