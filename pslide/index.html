@@ -53,6 +53,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 @keyframes sh{25%{translate:1px 0}75%{translate:-1px 0}}
 .blk.react.k1 .f{animation:hop .4s}
 @keyframes hop{40%{transform:translateY(-6%)}}
+.blk em.bz{right:auto;left:5px;text-shadow:0 0 3px #FDD602}
 .blk em{position:absolute;right:5px;top:1px;font-style:normal;font-size:12px;color:#fff;text-shadow:0 0 3px #1EC8C0,0 1px 2px #0006}
 .blk.drag{z-index:5;transition:none}.blk.drag>div{box-shadow:inset 0 -4px 0 #0002,0 4px 12px #0004}
 .blk.pop{animation:pop .26s forwards}
@@ -111,7 +112,6 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 <div class="tools">
  <button class="btn" data-t="undo">↶<small>3 ◆</small></button>
  <button class="btn" data-t="hammer">🔨<small>5 ◆</small></button>
- <button class="btn" data-t="bolt">⚡<small>8 ◆</small></button>
  <button class="btn" data-t="bomb">💣<small>12 ◆</small></button>
 </div>
 
@@ -135,7 +135,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 
 <script>
 const W=8,H=10,COLORS=6,CNAME=['rote','gelbe','lila','blaue','grüne','rosa'];
-const COST={undo:3,hammer:5,bolt:8,bomb:12},REVIVE=15;
+const COST={undo:3,hammer:5,bomb:12},REVIVE=15;
 const PRAISE=['','','Gut!','Super!','Fantastisch!','Verrückt!'];
 const $=id=>document.getElementById(id);
 const board=$('board'),nextEl=$('next');
@@ -158,7 +158,7 @@ function rndLen(){const r=Math.random();return r<.3?1:r<.65?2:r<.9?3:4}
 function genRow(){
  for(;;){const row=[];let c=0,f=0;
   while(c<W){if(Math.random()<.25){c++;continue}
-   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),gem:Math.random()<.1});f+=len;c+=len;}
+   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),...(Math.random()<.1?{gem:true}:Math.random()<.05?{bolt:true}:{})});f+=len;c+=len;}
   if(f===W){const k=Math.floor(Math.random()*row.length);f-=row[k].len;row.splice(k,1)}
   if(f>=3&&f<W)return row}}
 function settle(){let moved=false,ch=true;
@@ -188,13 +188,15 @@ function newGame(){
 async function resolve(){let chain=0;S.chain=S.chain||0;
  for(;;){if(settle()){render();await sleep(170)}
   const f=fullRows();if(!f.length)break;chain++;
-  const gone=S.blocks.filter(b=>f.includes(b.row));
+  const rows=[...f];let zap=false;
+  for(let k=0;k<rows.length;k++)for(const b of S.blocks)if(b.bolt&&b.row===rows[k]&&b.row>0&&!rows.includes(b.row-1)){rows.push(b.row-1);zap=true}
+  const gone=S.blocks.filter(b=>rows.includes(b.row));
   for(const b of gone)els.get(b.id)?.classList.add('pop');
   await sleep(260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);
-  let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
-  const n=S.chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
+  let pts=0;for(const _ of rows){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=rows.length;
+  const n=S.chain;if(zap)floatText('Blitz!','×'+n+' · +'+pts);else if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
   levelCheck();render();hud();}
  if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
@@ -236,7 +238,7 @@ document.querySelectorAll('.tools .btn').forEach(bt=>bt.onclick=()=>{
  tool=tool===t?null:t;render();hud()});
 async function useTool(b){
  const t=tool;tool=null;wallet.gems-=COST[t];saveWallet();snap=null;
- const gone=t==='hammer'?[b]:t==='bolt'?S.blocks.filter(x=>x.row===b.row):S.blocks.filter(x=>x.color===b.color&&x.row>=0);
+ const gone=t==='hammer'?[b]:S.blocks.filter(x=>x.color===b.color&&x.row>=0);
  for(const x of gone)els.get(x.id)?.classList.add('pop');S.busy=true;hud();
  await sleep(260);S.blocks=S.blocks.filter(x=>!gone.includes(x));award(gone);render();hud();turn(false)}
 
@@ -256,7 +258,7 @@ const FACES=[
 function react(ids){for(const id of ids){const el=els.get(id);if(!el)continue;el.classList.add('react');setTimeout(()=>el.classList.remove('react'),550)}}
 function mk(b,parent){const el=document.createElement('div');el.className='blk k'+b.color+(b.len===1?' len1':'');
  el.style.setProperty('--bd',(-Math.random()*5).toFixed(2)+'s');el.style.setProperty('--d',b.col*18+'ms');
- el.innerHTML=`<div>${FACES[b.color]}${b.gem?'<em>◆</em>':''}</div>`;el.firstChild.style.setProperty('--c',`var(--c${b.color})`);parent.appendChild(el);return el}
+ el.innerHTML=`<div>${FACES[b.color]}${b.gem?'<em>◆</em>':b.bolt?'<em class="bz">⚡</em>':''}</div>`;el.firstChild.style.setProperty('--c',`var(--c${b.color})`);parent.appendChild(el);return el}
 function render(){
  const ids=new Set(S.blocks.map(b=>b.id));
  for(const[id,el]of els)if(!ids.has(id)){el.remove();els.delete(id)}
@@ -266,7 +268,7 @@ function render(){
   el.style.setProperty('--d',b.col*18+'ms');place(el,b)}
  board.classList.toggle('danger',S.blocks.some(b=>b.row<=1));
  board.classList.toggle('tool',!!tool);
- $('hint').textContent=tool?{hammer:'Tippe einen Block zum Zerschlagen',bolt:'Tippe einen Block – seine Reihe verschwindet',bomb:'Tippe einen Block – alle dieser Farbe verschwinden'}[tool]:'';
+ $('hint').textContent=tool?{hammer:'Tippe einen Block zum Zerschlagen',bomb:'Tippe einen Block – alle dieser Farbe verschwinden'}[tool]:'';
  nextEl.innerHTML='';for(const n of S.next){const el=mk(n,nextEl);place(el,{...n,row:0});el.style.height='100%'}
 }
 function hud(){$('score').textContent=S.score;$('gems').textContent=wallet.gems;$('bricks').textContent=wallet.bricks;
