@@ -107,6 +107,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .er .btn.main{background:var(--t);color:var(--dark)}
 .scene.pano{overflow-x:auto;padding:0;-webkit-overflow-scrolling:touch}
 .scene.pano svg{height:min(28vh,230px);width:auto;max-height:none;max-width:none}
+.hico{height:32px;width:auto;display:block}
 .ovw{cursor:pointer}.ovw:active{opacity:.7}
 .lock{padding:30px 10px;text-align:center;color:var(--sub);font-size:17px}
 .bp{animation:bp .35s ease-out both;transform-box:fill-box;transform-origin:center bottom}
@@ -120,7 +121,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 <header>
  <a class="btn back" href="../" title="Zurück zu pPlay">‹</a><span class="logo"><img src="icon-192.png" alt="">pSlide</span>
  <span class="sp"></span>
- <button class="btn" id="bWorld" title="Welt">🏝</button>
+ <button class="btn" id="bWorld" title="Haus-Bau"><svg class="hico" viewBox="0 0 21 41" aria-hidden="true"><rect x="6" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="8.8" cy="5" r="1" fill="#262625"/><circle cx="12.2" cy="5" r="1" fill="#262625"/><rect x="1" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="3.8" cy="15" r="1" fill="#262625"/><circle cx="7.2" cy="15" r="1" fill="#262625"/><rect x="11" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="13.8" cy="15" r="1" fill="#262625"/><circle cx="17.2" cy="15" r="1" fill="#262625"/><rect x="1" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="25" r="1" fill="#262625"/><circle cx="7.2" cy="25" r="1" fill="#262625"/><rect x="11" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="25" r="1" fill="#262625"/><circle cx="17.2" cy="25" r="1" fill="#262625"/><rect x="1" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="35" r="1" fill="#262625"/><circle cx="7.2" cy="35" r="1" fill="#262625"/><rect x="11" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="35" r="1" fill="#262625"/><circle cx="17.2" cy="35" r="1" fill="#262625"/></svg></button>
  <button class="btn" id="bTheme" title="Nachtmodus">☾</button>
  <button class="btn" id="bMenu" title="Menü">≡</button>
 </header>
@@ -146,7 +147,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
  <button class="btn mm" id="mDaily">Tages-Challenge<small id="sDaily"></small></button>
  <button class="btn" id="mNewEndless">Neues Endlos-Spiel</button>
  <button class="btn mm" id="mHunt">Farb-Jagd<small id="sHunt"></small></button>
- <button class="btn" id="mWorld">🏝 Welt</button>
+ <button class="btn" id="mWorld" style="display:flex;align-items:center;justify-content:center;gap:8px"><svg class="hico" viewBox="0 0 21 41" aria-hidden="true"><rect x="6" y="1" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="8.8" cy="5" r="1" fill="#262625"/><circle cx="12.2" cy="5" r="1" fill="#262625"/><rect x="1" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="3.8" cy="15" r="1" fill="#262625"/><circle cx="7.2" cy="15" r="1" fill="#262625"/><rect x="11" y="11" width="9" height="9" rx="2.2" fill="#FF6B6B"/><circle cx="13.8" cy="15" r="1" fill="#262625"/><circle cx="17.2" cy="15" r="1" fill="#262625"/><rect x="1" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="25" r="1" fill="#262625"/><circle cx="7.2" cy="25" r="1" fill="#262625"/><rect x="11" y="21" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="25" r="1" fill="#262625"/><circle cx="17.2" cy="25" r="1" fill="#262625"/><rect x="1" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="3.8" cy="35" r="1" fill="#262625"/><circle cx="7.2" cy="35" r="1" fill="#262625"/><rect x="11" y="31" width="9" height="9" rx="2.2" fill="#4A90E2"/><circle cx="13.8" cy="35" r="1" fill="#262625"/><circle cx="17.2" cy="35" r="1" fill="#262625"/></svg>Haus-Bau</button>
  <button class="btn" id="bClose">Zurück zum Spiel</button>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
