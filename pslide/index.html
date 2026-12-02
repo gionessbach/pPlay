@@ -13,8 +13,9 @@
 <link rel="manifest" href="manifest.json">
 <title>pSlide</title>
 <style>
-:root{--t:#1EC8C0;--td:#14A39C;--dark:#262625;--bg:#E9F8F7;--panel:#fff;--grid:#DDEFEE;--txt:#262625;--sub:#5d6b6a;
---c0:#FF6B6B;--c1:#FDD602;--c2:#9B7BE0;--c3:#4A90E2;--c4:#6CC24A;--c5:#F28AC0}
+:root{--t:#1EC8C0;--dark:#262625;--bg:#E9F8F7;--panel:#fff;--grid:#DDEFEE;--txt:#262625;--sub:#5d6b6a;
+--c0:#FF6B6B;--c1:#FDD602;--c2:#9B7BE0;--c3:#4A90E2;--c4:#6CC24A;--c5:#F28AC0;
+--bw:min(92vw,calc((100dvh - 330px) * .8),520px)}
 html[data-theme=dark]{--bg:#262625;--panel:#31312F;--grid:#3B3B39;--txt:#F2F2F0;--sub:#A8B3B2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
@@ -22,86 +23,124 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 body{display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
 header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;text-decoration:none;color:var(--txt)}
-.logo i{width:34px;height:34px;border-radius:9px;background:var(--t);display:grid;place-items:center;font-style:normal;color:var(--dark);font-size:20px}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--t);display:grid;place-items:center;font-style:normal;color:var(--dark);font-size:16px}
 .sp{flex:1}
 .btn{min-width:44px;height:44px;border:0;border-radius:12px;background:var(--panel);color:var(--txt);font:inherit;font-weight:700;font-size:17px;padding:0 12px;box-shadow:0 1px 3px #0002;cursor:pointer}
 .btn.on{background:var(--t);color:var(--dark)}
+.btn:disabled{opacity:.4}
 .stats{width:var(--bw);display:flex;gap:8px;margin:10px 0 8px}
-.stat{flex:1;background:var(--panel);border-radius:12px;padding:6px 10px;box-shadow:0 1px 3px #0001}
-.stat small{display:block;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em}
-.stat b{font-size:20px}
+.stat{flex:1;background:var(--panel);border-radius:12px;padding:6px 10px;box-shadow:0 1px 3px #0001;min-width:0}
+.stat small{display:block;font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden}
+.stat b{font-size:19px;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-1px;margin-right:4px}
 .bar{height:6px;border-radius:3px;background:var(--grid);margin-top:4px;overflow:hidden}
 .bar div{height:100%;width:0;background:var(--t);transition:width .3s}
-:root{--bw:min(92vw,calc((100dvh - 270px) * .8),520px)}
 .wrap{position:relative;width:var(--bw)}
-.board{position:relative;width:100%;aspect-ratio:8/10;background:var(--panel);border-radius:14px;box-shadow:0 2px 10px #0002;
- background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12.5% 10%;touch-action:none;overflow:hidden}
+.board{position:relative;width:100%;aspect-ratio:8/10;background:var(--panel);border-radius:14px;box-shadow:0 2px 10px #0002;overflow:hidden;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12.5% 10%;touch-action:none}
 .board.danger{box-shadow:0 0 0 3px var(--c0),0 2px 10px #0002}
 .blk{position:absolute;padding:3px;transition:left .15s,top .16s;touch-action:none}
 .blk>div{width:100%;height:100%;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 #0002;display:flex;align-items:center;justify-content:center;gap:12%}
 .blk>div:before,.blk>div:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--dark);opacity:.75}
-.blk.len1>div{gap:6px}
+.blk.len1>div{gap:4px}
+.blk em{font-style:normal;font-size:15px;color:#fff;text-shadow:0 0 3px #1EC8C0,0 1px 2px #0006}
 .blk.drag{z-index:5;transition:none}.blk.drag>div{box-shadow:inset 0 -4px 0 #0002,0 4px 12px #0004}
 .blk.pop{animation:pop .26s forwards}
 @keyframes pop{to{transform:scale(1.15);opacity:0}}
-.hammer .blk{cursor:crosshair}.hammer .blk>div{animation:wob .6s infinite alternate}
-@keyframes wob{to{filter:brightness(1.15)}}
+.tool .blk>div{animation:wob .5s infinite alternate}
+@keyframes wob{to{filter:brightness(1.2)}}
 .next{width:100%;aspect-ratio:8/1;position:relative;margin-top:6px;opacity:.4}
+.tools{width:var(--bw);display:flex;gap:8px;margin-top:10px}
+.tools .btn{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:20px;padding:0}
+.tools .btn small{font-size:11px;font-weight:700;color:var(--sub)}.tools .btn.on small{color:var(--dark)}
 .float{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(26px,7vw,44px);color:var(--dark);
- background:var(--t);padding:6px 18px;border-radius:14px;pointer-events:none;animation:fl 1s forwards;z-index:9;white-space:nowrap}
+ background:var(--t);padding:6px 18px;border-radius:14px;pointer-events:none;animation:fl 1.1s forwards;z-index:9;white-space:nowrap;text-align:center}
+.float small{display:block;font-size:.45em}
 @keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+.hint{position:absolute;left:0;right:0;top:-2px;transform:translateY(-100%);text-align:center;font-size:13px;font-weight:700;color:var(--sub)}
 .ov{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
 .ov.show{display:flex}
 .card{background:var(--panel);border-radius:18px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 10px 40px #0004}
 .card h2{margin:0 0 6px;font-size:26px}.card p{margin:4px 0 14px;color:var(--sub)}
 .card .btn{width:100%;margin-top:8px;height:52px}
-.card .btn.main{background:var(--t);color:var(--dark)}
+.btn.main{background:var(--t);color:var(--dark)}
 .modes{display:flex;gap:8px}.modes .btn{flex:1}
+/* Welt */
+#ovWorld{background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);flex-direction:column;justify-content:flex-start;overflow:auto}
+.wh{width:min(640px,100%);display:flex;align-items:center;gap:8px}
+.wh h2{flex:1;text-align:center;margin:0;font-size:24px}
+.wbar{width:min(640px,100%);margin:10px 0}
+.wbar .bar{height:10px;border-radius:5px}
+.wbar small{display:flex;justify-content:space-between;color:var(--sub);font-weight:700;margin-bottom:4px}
+.scene{width:min(640px,100%);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{background:var(--panel);border-radius:14px;padding:10px;text-align:center;box-shadow:0 1px 4px #0002}
+.bd svg{width:100%;height:auto;max-height:130px}
+.bd b{display:block}.bd .st{color:var(--t);font-size:18px;letter-spacing:2px}
+.bd .btn{width:100%;margin-top:6px;font-size:15px}
+.lock{padding:40px 10px;text-align:center;color:var(--sub);font-size:18px;grid-column:1/-1}
 </style>
 </head>
 <body>
 <header>
  <a class="logo" href="../"><i>◀︎</i>pSlide</a>
  <span class="sp"></span>
- <button class="btn" id="bHam" title="Hammer">🔨 <span id="ham">3</span></button>
+ <button class="btn" id="bWorld" title="Welt">🏝</button>
  <button class="btn" id="bTheme" title="Nachtmodus">☾</button>
  <button class="btn" id="bMenu" title="Menü">≡</button>
 </header>
 <div class="stats">
  <div class="stat"><small>Punkte</small><b id="score">0</b></div>
- <div class="stat" id="st2"><small id="l2">Rekord</small><b id="v2">0</b><div class="bar" id="barW" hidden><div id="bar"></div></div></div>
+ <div class="stat"><small id="l2">Rekord</small><b id="v2">0</b><div class="bar" id="barW" hidden><div id="bar"></div></div></div>
+ <div class="stat"><small>Vorrat</small><b><span id="gems">0</span> ◆ · <span id="bricks">0</span> ▦</b></div>
 </div>
 <div class="wrap">
+ <div class="hint" id="hint"></div>
  <div class="board" id="board"></div>
  <div class="next" id="next"></div>
 </div>
+<div class="tools">
+ <button class="btn" data-t="undo">↶<small>3 ◆</small></button>
+ <button class="btn" data-t="hammer">🔨<small>5 ◆</small></button>
+ <button class="btn" data-t="bolt">⚡<small>8 ◆</small></button>
+ <button class="btn" data-t="bomb">💣<small>12 ◆</small></button>
+</div>
 
 <div class="ov" id="ovMenu"><div class="card">
- <h2>pSlide</h2><p>Schiebe Blöcke seitlich. Volle Reihen verschwinden – nach jedem Zug kommt unten eine neue Reihe.</p>
+ <h2>pSlide</h2><p>Schiebe Blöcke seitlich. Volle Reihen verschwinden – nach jedem Zug kommt unten eine neue Reihe. ◆ in Blöcken sind Edelsteine, abgeräumte Felder werden zu Bausteinen ▦ für deine Welt.</p>
  <div class="modes"><button class="btn" id="mE">Endlos</button><button class="btn" id="mL">Level</button></div>
  <button class="btn main" id="bNew">Neues Spiel</button>
  <button class="btn" id="bClose">Weiter</button>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
- <h2 id="eT">Oben angekommen!</h2><p id="eP"></p>
- <button class="btn main" id="bRev">Wiederbeleben (1×)</button>
- <button class="btn" id="bAgain">Neues Spiel</button>
+ <h2 id="eT"></h2><p id="eP"></p>
+ <button class="btn main" id="bRev"></button>
+ <button class="btn" id="bAgain"></button>
+ <button class="btn" id="bToWorld">🏝 Zur Welt</button>
 </div></div>
+<div class="ov" id="ovWorld">
+ <div class="wh"><button class="btn" id="wPrev">‹</button><h2 id="wName"></h2><button class="btn" id="wNext">›</button></div>
+ <div class="wbar"><small><span id="wProg"></span><span><span id="wGems"></span> ◆ · <span id="wBricks"></span> ▦</span></small><div class="bar"><div id="wBar"></div></div></div>
+ <div class="scene" id="scene"></div>
+ <button class="btn main" id="wPlay" style="margin-top:14px;width:min(640px,100%);height:52px">Spielen</button>
+</div>
 
 <script>
-const W=8,H=10,COLORS=6;
+const W=8,H=10,COLORS=6,CNAME=['rote','gelbe','lila','blaue','grüne','rosa'];
+const COST={undo:3,hammer:5,bolt:8,bomb:12},REVIVE=15;
+const PRAISE=['','','Gut!','Super!','Fantastisch!','Verrückt!'];
 const $=id=>document.getElementById(id);
 const board=$('board'),nextEl=$('next');
 const ls={get(k,d){try{const v=localStorage.getItem('pSlide.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem('pSlide.'+k,JSON.stringify(v))}catch(e){}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let uid=1,S,els=new Map(),hammerOn=false;
+let uid=1,S,els=new Map(),tool=null,snap=null;
+let wallet={gems:ls.get('gems',30),bricks:ls.get('bricks',0)};
+function saveWallet(){ls.set('gems',wallet.gems);ls.set('bricks',wallet.bricks)}
 
 /* ---------- Theme ---------- */
 function applyTheme(){const t=ls.get('theme',null)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
- document.documentElement.dataset.theme=t;$('bTheme').textContent=t==='dark'?'☀':'☾'}
+ document.documentElement.dataset.theme=t;$('bTheme').textContent=t==='dark'?'☀':'☾';if(S)worldRender()}
 $('bTheme').onclick=()=>{ls.set('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
-applyTheme();
 
 /* ---------- Logik ---------- */
 function grid(excl){const g=Array.from({length:H},()=>Array(W).fill(null));
@@ -110,7 +149,7 @@ function rndLen(){const r=Math.random();return r<.3?1:r<.65?2:r<.9?3:4}
 function genRow(){
  for(;;){const row=[];let c=0,f=0;
   while(c<W){if(Math.random()<.25){c++;continue}
-   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS)});f+=len;c+=len;}
+   const len=Math.min(rndLen(),W-c);row.push({col:c,len,color:Math.floor(Math.random()*COLORS),gem:Math.random()<.1});f+=len;c+=len;}
   if(f===W){const k=Math.floor(Math.random()*row.length);f-=row[k].len;row.splice(k,1)}
   if(f>=3&&f<W)return row}}
 function settle(){let moved=false,ch=true;
@@ -121,17 +160,18 @@ function settle(){let moved=false,ch=true;
  return moved}
 function fullRows(){const g=grid();const r=[];for(let y=0;y<H;y++)if(g[y].every(Boolean))r.push(y);return r}
 function pushRow(){for(const b of S.blocks)b.row--;
- for(const n of S.next)S.blocks.push({id:uid++,row:H-1,col:n.col,len:n.len,color:n.color});S.next=genRow()}
+ for(const n of S.next)S.blocks.push({id:uid++,row:H-1,...n});S.next=genRow()}
+function award(list){let g=0;for(const b of list){wallet.bricks+=b.len;if(b.gem){wallet.gems++;g++}}saveWallet();return g}
 
 function newGame(mode){
  mode=mode||S?.mode||ls.get('mode','endless');ls.set('mode',mode);
  const lvl=ls.get('level',1);
- S={mode,blocks:[],next:genRow(),score:0,hammers:3,revived:false,busy:false,over:false,
-  level:lvl,cleared:0,goal:mode==='level'?4+2*lvl:0};
+ S={mode,blocks:[],next:genRow(),score:0,revived:false,busy:false,over:false,level:lvl,cleared:0,
+  goalColor:(lvl-1)%COLORS,goal:mode==='level'?6+2*lvl:0,got:0};
  const start=mode==='level'?Math.min(3+Math.floor(lvl/2),7):4;
  for(let i=0;i<start;i++)pushRow();
  for(;;){settle();const f=fullRows();if(!f.length)break;S.blocks=S.blocks.filter(b=>!f.includes(b.row))}
- for(const e of els.values())e.remove();els.clear();hammerOn=false;
+ for(const e of els.values())e.remove();els.clear();tool=null;snap=null;
  render();hud();
 }
 
@@ -142,60 +182,81 @@ async function resolve(){let chain=0;
   for(const b of gone)els.get(b.id)?.classList.add('pop');
   await sleep(260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
+  award(gone);
+  if(S.mode==='level')S.got+=gone.filter(b=>b.color===S.goalColor).length;
   const pts=80*f.length*f.length*chain;S.score+=pts;S.cleared+=f.length;
-  const n=f.length*chain;if(n>1)floatText('Combo ×'+n);
+  const n=f.length*chain;if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
   render();hud();}
- if(chain&&S.blocks.length===0){S.score+=500;floatText('Toll! +500');hud()}
+ if(chain&&S.blocks.length===0){S.score+=500;floatText('Toll!','leeres Brett +500');hud()}
  return chain}
 
+const won=()=>S.mode==='level'&&S.got>=S.goal;
 async function turn(addRow){
  S.busy=true;
  await resolve();
- if(S.mode==='level'&&S.cleared>=S.goal){S.busy=false;return levelDone()}
- if(addRow){pushRow();render();await sleep(200);await resolve();
-  if(S.mode==='level'&&S.cleared>=S.goal){S.busy=false;return levelDone()}}
+ if(won()){S.busy=false;return levelDone()}
+ if(addRow){pushRow();render();await sleep(200);await resolve();if(won()){S.busy=false;return levelDone()}}
  S.busy=false;
  if(S.blocks.some(b=>b.row<0))return gameOver();
  hud();
 }
+function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared,got:S.got})}
 
 function gameOver(){S.over=true;
  if(S.mode==='endless'&&S.score>ls.get('best',0))ls.set('best',S.score);
  $('eT').textContent='Oben angekommen!';
- $('eP').textContent=S.mode==='level'?`Level ${S.level}: ${S.cleared}/${S.goal} Reihen`:`Punkte: ${S.score} · Rekord: ${ls.get('best',0)}`;
- $('bRev').hidden=S.revived;$('bAgain').textContent=S.mode==='level'?'Level neu starten':'Neues Spiel';
+ $('eP').textContent=S.mode==='level'?`Level ${S.level}: ${S.got}/${S.goal} ${CNAME[S.goalColor]} Blöcke`:`Punkte: ${S.score} · Rekord: ${ls.get('best',0)}`;
+ $('bRev').hidden=S.revived;$('bRev').textContent=`Wiederbeleben · ${REVIVE} ◆`;$('bRev').disabled=wallet.gems<REVIVE;
+ $('bAgain').textContent=S.mode==='level'?'Level neu starten':'Neues Spiel';
  $('ovEnd').classList.add('show');hud()}
-function levelDone(){S.over=true;ls.set('level',S.level+1);
- $('eT').textContent='Level '+S.level+' geschafft!';$('eP').textContent=`${S.score} Punkte`;
+function levelDone(){S.over=true;ls.set('level',S.level+1);wallet.gems+=5;saveWallet();
+ $('eT').textContent='Level '+S.level+' geschafft!';$('eP').textContent=`${S.score} Punkte · +5 ◆`;
  $('bRev').hidden=true;$('bAgain').textContent='Weiter zu Level '+(S.level+1);
  $('ovEnd').classList.add('show');hud()}
-$('bRev').onclick=async()=>{$('ovEnd').classList.remove('show');S.revived=true;S.over=false;
+$('bRev').onclick=async()=>{if(wallet.gems<REVIVE)return;wallet.gems-=REVIVE;saveWallet();
+ $('ovEnd').classList.remove('show');S.revived=true;S.over=false;snap=null;
  const gone=S.blocks.filter(b=>b.row<4);for(const b of gone)els.get(b.id)?.classList.add('pop');
  await sleep(260);S.blocks=S.blocks.filter(b=>b.row>=4);render();S.busy=true;await resolve();S.busy=false;hud()};
 $('bAgain').onclick=()=>{$('ovEnd').classList.remove('show');newGame()};
+$('bToWorld').onclick=()=>{$('ovEnd').classList.remove('show');newGame();openWorld()};
+
+/* ---------- Hilfen ---------- */
+document.querySelectorAll('.tools .btn').forEach(bt=>bt.onclick=()=>{
+ const t=bt.dataset.t;if(S.busy||S.over||wallet.gems<COST[t])return;
+ if(t==='undo'){if(!snap)return;const o=JSON.parse(snap);Object.assign(S,o);snap=null;wallet.gems-=COST.undo;saveWallet();
+  for(const e of els.values())e.remove();els.clear();tool=null;render();hud();return}
+ tool=tool===t?null:t;render();hud()});
+async function useTool(b){
+ const t=tool;tool=null;wallet.gems-=COST[t];saveWallet();snap=null;
+ const gone=t==='hammer'?[b]:t==='bolt'?S.blocks.filter(x=>x.row===b.row):S.blocks.filter(x=>x.color===b.color&&x.row>=0);
+ for(const x of gone)els.get(x.id)?.classList.add('pop');S.busy=true;hud();
+ await sleep(260);S.blocks=S.blocks.filter(x=>!gone.includes(x));award(gone);render();hud();turn(false)}
 
 /* ---------- Anzeige ---------- */
 function place(el,b){el.style.left=b.col*12.5+'%';el.style.top=b.row*10+'%';el.style.width=b.len*12.5+'%';el.style.height='10%'}
 function mk(b,parent){const el=document.createElement('div');el.className='blk'+(b.len===1?' len1':'');
- el.innerHTML='<div></div>';el.firstChild.style.setProperty('--c',`var(--c${b.color})`);parent.appendChild(el);return el}
+ el.innerHTML=b.gem?'<div><em>◆</em></div>':'<div></div>';el.firstChild.style.setProperty('--c',`var(--c${b.color})`);parent.appendChild(el);return el}
 function render(){
  const ids=new Set(S.blocks.map(b=>b.id));
  for(const[id,el]of els)if(!ids.has(id)){el.remove();els.delete(id)}
  for(const b of S.blocks){let el=els.get(b.id);
   if(!el){el=mk(b,board);el.dataset.id=b.id;els.set(b.id,el);
    if(b.row===H-1){el.style.transition='none';place(el,{...b,row:H});el.offsetWidth;el.style.transition=''}}
-  place(el,b);el.style.opacity=b.row<0?.5:''}
+  place(el,b)}
  board.classList.toggle('danger',S.blocks.some(b=>b.row<=1));
- board.classList.toggle('hammer',hammerOn);
+ board.classList.toggle('tool',!!tool);
+ $('hint').textContent=tool?{hammer:'Tippe einen Block zum Zerschlagen',bolt:'Tippe einen Block – seine Reihe verschwindet',bomb:'Tippe einen Block – alle dieser Farbe verschwinden'}[tool]:'';
  nextEl.innerHTML='';for(const n of S.next){const el=mk(n,nextEl);place(el,{...n,row:0});el.style.height='100%'}
 }
-function hud(){$('score').textContent=S.score;$('ham').textContent=S.hammers;
- $('bHam').classList.toggle('on',hammerOn);$('bHam').disabled=!S.hammers;
- if(S.mode==='level'){$('l2').textContent='Level '+S.level+' · Reihen';$('v2').textContent=Math.min(S.cleared,S.goal)+' / '+S.goal;
-  $('barW').hidden=false;$('bar').style.width=Math.min(100,S.cleared/S.goal*100)+'%'}
+function hud(){$('score').textContent=S.score;$('gems').textContent=wallet.gems;$('bricks').textContent=wallet.bricks;
+ document.querySelectorAll('.tools .btn').forEach(bt=>{const t=bt.dataset.t;bt.classList.toggle('on',tool===t);
+  bt.disabled=wallet.gems<COST[t]||(t==='undo'&&!snap)||S.over});
+ if(S.mode==='level'){$('l2').textContent='Level '+S.level+' · Ziel';
+  $('v2').innerHTML=`<span class="sw" style="background:var(--c${S.goalColor})"></span>${Math.min(S.got,S.goal)} / ${S.goal}`;
+  $('barW').hidden=false;$('bar').style.width=Math.min(100,S.got/S.goal*100)+'%'}
  else{$('l2').textContent='Rekord';$('v2').textContent=Math.max(ls.get('best',0),S.score);$('barW').hidden=true}}
-function floatText(t){const d=document.createElement('div');d.className='float';d.textContent=t;
- document.querySelector('.wrap').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function floatText(t,s){const d=document.createElement('div');d.className='float';d.innerHTML=t+(s?`<small>${s}</small>`:'');
+ document.querySelector('.wrap').appendChild(d);setTimeout(()=>d.remove(),1100)}
 
 /* ---------- Bedienung ---------- */
 let drag=null;
@@ -203,8 +264,7 @@ board.addEventListener('pointerdown',e=>{
  const el=e.target.closest('.blk');if(!el||S.busy||S.over)return;
  const b=S.blocks.find(x=>x.id==el.dataset.id);if(!b||b.row<0)return;
  e.preventDefault();
- if(hammerOn){hammerOn=false;S.hammers--;el.classList.add('pop');S.busy=true;
-  setTimeout(()=>{S.blocks=S.blocks.filter(x=>x!==b);render();hud();turn(false)},260);hud();return}
+ if(tool)return useTool(b);
  const g=grid(b);let mn=b.col,mx=b.col;
  while(mn>0&&!g[b.row][mn-1])mn--;
  while(mx+b.len<W&&!g[b.row][mx+b.len])mx++;
@@ -217,11 +277,11 @@ board.addEventListener('pointermove',e=>{if(!drag)return;const{b,cw,mn,mx}=drag;
 function endDrag(){if(!drag)return;const{b,el,cw,mn,mx,dx}=drag;drag=null;
  const nc=Math.max(mn,Math.min(mx,b.col+Math.round(dx/cw)));
  el.classList.remove('drag');el.style.transition='none';el.style.transform='';
- const moved=nc!==b.col;b.col=nc;place(el,b);el.offsetWidth;el.style.transition='';
+ const moved=nc!==b.col;if(moved){takeSnap();b.col=nc}
+ place(el,b);el.offsetWidth;el.style.transition='';
  if(moved)turn(true)}
 board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',endDrag);
 
-$('bHam').onclick=()=>{if(!S.hammers||S.busy||S.over)return;hammerOn=!hammerOn;render();hud()};
 $('bMenu').onclick=()=>{markMode();$('ovMenu').classList.add('show')};
 $('bClose').onclick=()=>$('ovMenu').classList.remove('show');
 let pick;function markMode(m){pick=m||S.mode;$('mE').classList.toggle('on',pick==='endless');$('mL').classList.toggle('on',pick==='level')}
@@ -229,7 +289,53 @@ $('mE').onclick=()=>markMode('endless');$('mL').onclick=()=>markMode('level');
 $('bNew').onclick=()=>{$('ovMenu').classList.remove('show');newGame(pick)};
 document.addEventListener('dblclick',e=>e.preventDefault());
 
-newGame();
+/* ---------- Welt ---------- */
+const AREAS=[{n:'Türkisbucht',bg:'#BFEFEB',a:'#1EC8C0'},{n:'Pilzwald',bg:'#F7D6E4',a:'#F28AC0'},{n:'Sonnendorf',bg:'#FFEFA8',a:'#F5B700'},
+ {n:'Lavendelhügel',bg:'#E2D8F7',a:'#9B7BE0'},{n:'Eisberg',bg:'#D6E7FA',a:'#4A90E2'}];
+const BLD=['Haus','Baum','Turm','Pilz','Brunnen'],MAXL=3;
+let world=ls.get('world',null)||{lv:AREAS.map(()=>[0,0,0,0,0]),done:[]};
+let wa=0;
+const upCost=(a,l)=>(l+1)*20*(a+1);
+const areaDone=a=>world.lv[a].every(l=>l>=MAXL);
+const unlocked=a=>a===0||areaDone(a-1);
+function svg(type,l,ac){const D='#262625',L=Math.max(l,1);let s='';
+ const st=l?'':' opacity=".18"';
+ if(type===0){s=`<rect x="25" y="52" width="50" height="36" rx="3" fill="${ac}"/><polygon points="18,54 50,26 82,54" fill="${D}"/><rect x="44" y="68" width="12" height="20" rx="2" fill="${D}"/>`;
+  if(L>1)s+=`<rect x="62" y="30" width="8" height="16" fill="${D}"/><rect x="31" y="60" width="9" height="9" rx="2" fill="#fff"/><rect x="60" y="60" width="9" height="9" rx="2" fill="#fff"/>`;
+  if(L>2)s+=`<line x1="50" y1="26" x2="50" y2="8" stroke="${D}" stroke-width="2"/><polygon points="50,8 64,12 50,16" fill="${ac}"/>`}
+ if(type===1){s=`<rect x="46" y="58" width="8" height="30" rx="2" fill="${D}"/><circle cx="50" cy="${L>1?42:50}" r="${12+L*6}" fill="#6CC24A"/>`;
+  if(L>1)s+=`<circle cx="36" cy="54" r="11" fill="#5AB03A"/><circle cx="64" cy="54" r="11" fill="#5AB03A"/>`;
+  if(L>2)s+=`<circle cx="42" cy="36" r="4" fill="${ac}"/><circle cx="58" cy="44" r="4" fill="${ac}"/><circle cx="50" cy="28" r="4" fill="${ac}"/>`}
+ if(type===2){for(let i=0;i<L;i++)s+=`<rect x="${36+i*2}" y="${68-i*20}" width="${28-i*4}" height="20" rx="3" fill="${i%2?D:ac}"/><rect x="47" y="${74-i*20}" width="6" height="8" rx="1" fill="#fff"/>`;
+  if(L>2)s+=`<polygon points="40,28 50,10 60,28" fill="${D}"/>`}
+ if(type===3){s=`<rect x="42" y="56" width="16" height="32" rx="6" fill="#F4EBDD"/><ellipse cx="50" cy="56" rx="${18+L*5}" ry="${12+L*3}" fill="${ac}"/>`;
+  if(L>1)s+=`<circle cx="42" cy="50" r="4" fill="#fff"/><circle cx="58" cy="48" r="5" fill="#fff"/>`;
+  if(L>2)s+=`<circle cx="50" cy="${44-L}" r="3.5" fill="#fff"/><rect x="47" y="74" width="6" height="10" rx="2" fill="${D}"/>`}
+ if(type===4){s=`<ellipse cx="50" cy="80" rx="32" ry="9" fill="${D}"/><ellipse cx="50" cy="77" rx="26" ry="6" fill="#1EC8C0"/>`;
+  if(L>1)s+=`<rect x="45" y="46" width="10" height="32" rx="3" fill="${ac}"/><ellipse cx="50" cy="46" rx="16" ry="5" fill="${D}"/>`;
+  if(L>2)s+=`<path d="M50 44 Q36 24 28 70 M50 44 Q64 24 72 70" stroke="#1EC8C0" stroke-width="3" fill="none"/>`}
+ return `<svg viewBox="0 0 100 96"><ellipse cx="50" cy="90" rx="40" ry="5" fill="#0001"/><g${st}>${s}</g></svg>`}
+function worldRender(){
+ const A=AREAS[wa],dark=document.documentElement.dataset.theme==='dark',ok=unlocked(wa);
+ $('wName').textContent=(ok?'':'🔒 ')+A.n;$('wPrev').disabled=wa===0;$('wNext').disabled=wa===AREAS.length-1;
+ const sum=world.lv[wa].reduce((a,b)=>a+b,0),max=BLD.length*MAXL;
+ $('wProg').textContent=`Ausbau ${sum}/${max}`;$('wBar').style.width=sum/max*100+'%';
+ $('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
+ const sc=$('scene');sc.style.background=dark?A.bg+'26':A.bg;
+ if(!ok){sc.innerHTML=`<div class="lock">🔒 Baue zuerst ${AREAS[wa-1].n} komplett aus.</div>`;return}
+ sc.innerHTML=BLD.map((n,i)=>{const l=world.lv[wa][i],c=upCost(wa,l);
+  return `<div class="bd">${svg(i,l,A.a)}<b>${n}</b><div class="st">${'★'.repeat(l)}${'☆'.repeat(MAXL-l)}</div>${l<MAXL?`<button class="btn${wallet.bricks>=c?' main':''}" data-i="${i}" ${wallet.bricks<c?'disabled':''}>${l?'Ausbauen':'Bauen'} · ${c} ▦</button>`:'<button class="btn" disabled>Fertig</button>'}</div>`}).join('');
+ sc.querySelectorAll('[data-i]').forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.i,c=upCost(wa,world.lv[wa][i]);
+  if(wallet.bricks<c)return;wallet.bricks-=c;world.lv[wa][i]++;
+  if(areaDone(wa)&&!world.done.includes(wa)){world.done.push(wa);wallet.gems+=20;setTimeout(()=>alertBox(AREAS[wa].n+' fertig! +20 ◆'),50)}
+  saveWallet();ls.set('world',world);worldRender();hud()})}
+function alertBox(t){const d=document.createElement('div');d.className='float';d.style.position='fixed';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function openWorld(){wa=Math.max(0,AREAS.findIndex((a,i)=>unlocked(i)&&!areaDone(i)));if(wa<0)wa=AREAS.length-1;worldRender();$('ovWorld').classList.add('show')}
+$('bWorld').onclick=openWorld;
+$('wPlay').onclick=()=>$('ovWorld').classList.remove('show');
+$('wPrev').onclick=()=>{if(wa>0){wa--;worldRender()}};$('wNext').onclick=()=>{if(wa<AREAS.length-1){wa++;worldRender()}};
+
+applyTheme();newGame();
 if(!ls.get('seen',false)){ls.set('seen',true);markMode();$('ovMenu').classList.add('show')}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>

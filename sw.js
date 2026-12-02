@@ -1,4 +1,4 @@
-const V='pplay-v1';
+const V='pplay-v2';
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png',
 'pslide/','pslide/index.html','pslide/manifest.json','pslide/icon-192.png','pslide/icon-512.png','pslide/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)));self.skipWaiting()});
