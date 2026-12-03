@@ -39,6 +39,10 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .wrap{position:relative;width:var(--bw)}
 .board{position:relative;width:100%;aspect-ratio:8/10;background:var(--panel);border-radius:14px;box-shadow:0 2px 10px #0002;overflow:hidden;
  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:12.5% 10%;touch-action:none}
+.board.brink{animation:brk 1s ease-in-out infinite alternate}
+@keyframes brk{from{box-shadow:0 0 0 3px var(--c0),0 2px 10px #0002}to{box-shadow:0 0 0 5px var(--c0),0 0 18px var(--c0)}}
+.brinkb{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:8;background:var(--c0);color:#fff;font-weight:800;font-size:14px;padding:3px 10px;border-radius:10px;pointer-events:none;white-space:nowrap}
+.brinkb:empty{display:none}
 .board.danger{box-shadow:0 0 0 3px var(--c0),0 2px 10px #0002}
 .blk{position:absolute;padding:3px;transition:left .15s,top .3s cubic-bezier(.34,1.35,.64,1);touch-action:none}
 .board.push .blk{transition-delay:0s,var(--d)}
@@ -150,6 +154,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 </div>
 <div class="wrap">
  <div class="hint" id="hint"></div>
+ <div class="brinkb" id="brink"></div>
  <div class="board" id="board"><div class="base" id="base"></div></div>
  <div class="next" id="next"></div>
 </div>
@@ -254,8 +259,8 @@ async function resolve(){let chain=0;S.chain=S.chain||0;
   await sleep(zap?680:260);
   S.blocks=S.blocks.filter(b=>!gone.includes(b));
   award(gone);if(S.mode==='hunt')S.got+=gone.filter(b=>b.color===S.goalColor).length;
-  let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain}S.score+=pts;S.cleared+=f.length;
-  const n=S.chain;if(zap)floatText('Blitz!','×'+n+' · +'+pts);else if(n>1)floatText(PRAISE[Math.min(n,5)],'×'+n+' · +'+pts);
+  const sm=S.sm||1;let pts=0;for(const _ of f){S.chain++;pts+=80*S.chain*sm}S.score+=pts;S.cleared+=f.length;
+  const n=S.chain,fx='×'+n+(sm>1?' · Nervenkitzel ×'+sm:'')+' · +'+pts;if(zap)floatText('Blitz!',fx);else if(n>1)floatText(PRAISE[Math.min(n,5)],fx);else if(sm>1)floatText('Nervenkitzel!',fx);
   levelCheck();render();hud();}
  if(chain&&S.blocks.length===0){S.score+=500;levelCheck();floatText('Toll!','leeres Brett +500');hud()}
  return chain}
@@ -266,16 +271,17 @@ function levelCheck(){if(S.mode==='hunt')return;const L=lvOf(S.score);if(L<=S.le
  setTimeout(()=>floatText('Level '+L+'!','+'+g+' ◆'+(up?' · Grundebene steigt':'')),450)}
 async function addRows(){const old=S.blocks.map(b=>b.id);pushRow();board.classList.add('push');render();react(old);await sleep(380);board.classList.remove('push');await resolve()}
 async function turn(addRow){
- S.busy=true;S.chain=0;
+ S.busy=true;S.chain=0;S.surv=S.surv||0;S.sm=S.surv?S.surv+1:1;
  await resolve();
  if(addRow)await addRows();
  for(let n=0;n<6&&!S.blocks.some(b=>b.row<0)&&height()<baseNow();n++)await addRows();
  if(S.mode==='hunt'&&S.got>=S.goal){S.busy=false;return huntDone()}
  S.busy=false;
  if(S.blocks.some(b=>b.row<0))return gameOver();
- hud();save();
+ if(addRow)S.surv=S.blocks.some(b=>b.row===0)?S.surv+1:0;
+ render();hud();save();
 }
-const SKEYS=['mode','blocks','next','score','revived','level','cleared','chain','hl','goalColor','goal','got','day','rs'];
+const SKEYS=['mode','blocks','next','score','revived','level','cleared','chain','hl','goalColor','goal','got','day','rs','surv'];
 function save(){if(!S||S.over)return;const o={uid};for(const k of SKEYS)o[k]=S[k];ls.set('save.'+S.mode,o);ls.set('lastMode',S.mode)}
 function drop(m){try{localStorage.removeItem('pSlide.save.'+m)}catch(e){}}
 function loadGame(m){const o=ls.get('save.'+m,null);if(!o||(m==='daily'&&o.day!==dayKey()))return false;
@@ -283,7 +289,7 @@ function loadGame(m){const o=ls.get('save.'+m,null);if(!o||(m==='daily'&&o.day!=
  rng=m==='daily'?seeded():Math.random;
  for(const e of els.values())e.remove();els.clear();tool=null;snap=null;render();hud();return true}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.busy)save()});
-function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared})}
+function takeSnap(){snap=JSON.stringify({blocks:S.blocks,next:S.next,score:S.score,cleared:S.cleared,surv:S.surv})}
 
 function gameOver(){S.over=true;drop(S.mode);let p;
  if(S.mode==='daily'){const d=dailyData();let extra='';
@@ -359,6 +365,7 @@ function render(){
    if(b.row===H-1){el.style.transition='none';place(el,{...b,row:H});el.offsetWidth;el.style.transition=''}}
   el.style.setProperty('--d',b.col*18+'ms');place(el,b)}
  board.classList.toggle('danger',S.blocks.some(b=>b.row<=1));
+ board.classList.toggle('brink',!!S.surv);$('brink').textContent=S.surv?'Nervenkitzel ×'+(S.surv+1):'';
  board.classList.toggle('tool',!!tool);
  $('hint').textContent=tool?{hammer:'Tippe einen Block zum Zerschlagen',bomb:'Tippe einen Block – alle dieser Farbe verschwinden'}[tool]:'';
  nextEl.innerHTML='';for(const n of S.next){const el=mk(n,nextEl);place(el,{...n,row:0});el.style.height='100%'}
