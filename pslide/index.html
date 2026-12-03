@@ -48,6 +48,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .blk{position:absolute;padding:3px;transition:left .15s,top .3s cubic-bezier(.34,1.35,.64,1);touch-action:none}
 .board.push .blk{transition-delay:0s,var(--d)}
 .blk>div{position:relative;width:100%;height:100%;border-radius:9px;background:var(--c);box-shadow:inset 0 -4px 0 #0002;display:flex;align-items:center;justify-content:center}
+.f{stroke:#080f15}.f [fill="#2f2624"]{fill:#080f15}
 .blk.lt .f{stroke:#fffceb}.blk.lt .f [fill="#2f2624"]{fill:#fffceb}
 .f{height:52%;max-width:92%;overflow:visible}
 .f .r,.react .f .n{display:none}.react .f .r{display:inline}
@@ -192,7 +193,8 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 
 <script>
 const W=8,H=10,COLORS=7,FACEN=6;
-const DARKSH=[0,1,30,40,50,51,52,60,61]; // dunkle Stufen (Familie*10+Stufe) → helles Gesicht
+// Gesicht: noir d'ivoire #080f15 oder blanc ivoire #fffceb – je Stufe der Ton mit höherem Kontrast (WCAG, min. 4,9:1)
+const DARKSH=[0,1,30,40,50,51,52,60,61];
 const COST={undo:3,hammer:5,bomb:12},REVIVE=15;
 const PRAISE=['','','Gut!','Super!','Fantastisch!','Verrückt!'];
 const $=id=>document.getElementById(id);
