@@ -16,7 +16,7 @@
 :root{--t:#7fb4b5;--dark:#2f2624;--bg:#e2e7dc;--panel:#fffceb;--grid:#ebe6d3;--txt:#2f2624;--sub:#585d5e;
 --c0:#a33a29;--c1:#de6433;--c2:#f2b573;--c3:#559778;--c4:#5a8a93;--c5:#395a8e;--c6:#901442;
 --s00:#9c2128;--s01:#a33a29;--s02:#d28b7a;--s10:#d15c32;--s11:#de6433;--s12:#e88e5a;--s20:#f4bd48;--s21:#f2b573;--s22:#f8d5b0;--s30:#39774f;--s31:#559778;--s32:#87b26c;--s40:#366c8e;--s41:#5a8a93;--s42:#7facc6;--s50:#0e2d58;--s51:#395a8e;--s52:#4e6498;--s60:#6c2b3b;--s61:#901442;--s62:#de8da0;
---bw:min(92vw,calc((100dvh - 330px) * .8),520px)}
+--bw:min(92vw,calc((100dvh - 330px) * .8),600px)}
 /* Nacht: Grund 4320J, Flächen 32140, Text 4320B, Nebentext 32122, Linien 4320H, Knopfrand 4320O – Kontraste: Text 9,4 · Nebentext 5,8 · Knopfrand 3,1 */
 html[data-theme=dark]{--bg:#2f2624;--panel:#49443b;--grid:#616f74;--txt:#fffceb;--sub:#e8c29e}
 html[data-theme=dark] .btn:not(.main):not(.on){box-shadow:inset 0 0 0 1px #899498}
@@ -91,7 +91,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .float small{display:block;font-size:.45em}
 @keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 .hint{position:absolute;left:0;right:0;top:-2px;transform:translateY(-100%);text-align:center;font-size:13px;font-weight:700;color:var(--sub)}
-.ov{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.ov{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20;padding:20px;overflow:auto}
 .ov.show{display:flex}
 .card{background:var(--panel);border-radius:18px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 10px 40px #0004}
 .card h2{margin:0 0 6px;font-size:26px}.card p{margin:4px 0 14px;color:var(--sub)}
@@ -143,6 +143,40 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 .bf{animation:bf .55s ease-in-out both;animation-delay:var(--dl);transform-box:fill-box;transform-origin:center bottom}
 @keyframes bf{0%,100%{transform:none}40%{transform:translateY(-5px) scale(1.05,.94)}}
 .we{animation:blink 5s var(--bd) infinite;transform-box:fill-box;transform-origin:center}
+
+/* ---------- Querformat: Brett links, Bedienung rechts ---------- */
+@media (orientation:landscape) and (min-width:560px){
+ :root{--bw:min(calc((100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.4),calc(100vw - 400px),640px)}
+ body{display:grid;grid-template-columns:var(--bw) minmax(230px,320px);grid-template-rows:auto auto 1fr;
+  grid-template-areas:"b h" "b s" "b t";column-gap:20px;row-gap:10px;justify-content:center;align-content:center;height:100dvh;box-sizing:border-box}
+ header{grid-area:h;width:100%}
+ .stats{grid-area:s;width:100%;flex-direction:column;margin:0}
+ .tools{grid-area:t;width:100%;margin:0;align-self:end}
+ .wrap{grid-area:b;align-self:center}
+ .hint{top:8px;transform:none;z-index:9;pointer-events:none}
+ .card{max-height:calc(100dvh - 40px);overflow:auto}
+}
+/* niedrige Querformate (Handy quer): kompakter */
+@media (orientation:landscape) and (max-height:520px){
+ .stat{padding:4px 10px}.stat b{font-size:17px}.stat small{font-size:10px}
+ .btn{height:40px;min-width:40px}.tools .btn{height:46px}
+ .card{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px}
+ .card h2,.card p{grid-column:1/-1;margin:0}.card .btn{margin-top:0;height:48px}.card .btn.mm{height:54px}
+ .float{font-size:26px}
+}
+/* Haus-Bau im Querformat: Bild links, Bauliste rechts */
+@media (orientation:landscape) and (min-width:700px){
+ #ovWorld:not(.ovv).show{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr);grid-template-areas:"wh wh" "wb wb" "sc fl" "sc wa" "sc wp";
+  column-gap:20px;align-content:start;justify-content:center;justify-items:stretch}
+ #ovWorld:not(.ovv) .wh{grid-area:wh;width:100%}#ovWorld:not(.ovv) .wbar{grid-area:wb;width:100%}
+ #ovWorld:not(.ovv) .scene{grid-area:sc;width:100%;align-self:start}
+ #ovWorld:not(.ovv) .scene svg{max-height:calc(100dvh - 150px)}
+ #ovWorld:not(.ovv) #fl{grid-area:fl;width:100%;margin-top:0}#ovWorld:not(.ovv) #wAll{grid-area:wa;width:100%}
+ #ovWorld:not(.ovv) #wPlay{grid-area:wp;width:100%!important}
+ #ovWorld.ovv .wh,#ovWorld.ovv .wbar,#ovWorld.ovv .scene,#ovWorld.ovv .fl,#ovWorld.ovv #wPlay{width:min(1100px,100%)!important}
+ .scene.pano svg{height:min(52vh,340px)}
+}
+@media (orientation:landscape) and (max-height:520px){ #ovWorld .wbar{margin:4px 0} .scene.pano svg{height:min(48vh,240px)} }
 </style>
 </head>
 <body>
@@ -535,7 +569,7 @@ function detailScene(a,H){const night=isNight(),Ht=H+22;
 function cheer(){const v=$('scene').querySelector('svg');if(!v)return;v.classList.add('cheer');setTimeout(()=>v.classList.remove('cheer'),1600)}
 function parallax(sc){const v=sc.querySelector('svg');if(!v)return;const k=v.viewBox.baseVal.height/v.clientHeight,x=sc.scrollLeft*k;
  v.querySelector('#pFar')?.setAttribute('transform',`translate(${x*.7} 0)`);v.querySelector('#pMid')?.setAttribute('transform',`translate(${x*.45} 0)`);v.querySelector('#pCl')?.setAttribute('transform',`translate(${x*.85} 0)`)}
-function worldRender(){$('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
+function worldRender(){$('ovWorld').classList.toggle('ovv',wa<0);$('wGems').textContent=wallet.gems;$('wBricks').textContent=wallet.bricks;
  const sc=$('scene');
  if(wa<0){$('wName').textContent='Welt';$('wPrev').style.visibility='hidden';
   const sum=AREAS.reduce((s,a,i)=>s+placed(i),0),max=AREAS.reduce((s,a,i)=>s+total(i),0);
