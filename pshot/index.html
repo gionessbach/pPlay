@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="pShot">
-<meta name="theme-color" content="#1EC8C0">
+<meta name="theme-color" content="#7fb4b5">
 <title>pShot</title>
 <link rel="icon" id="fav">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#F5F3EE;--ink:#262625;--track:#E4E0D6;--card:#fff;--ov:rgba(245,243,238,.82)}
+:root{--bg:#F5F3EE;--ink:#2f2624;--track:#E4E0D6;--card:#fff;--ov:rgba(245,243,238,.82)}
 body.dark{--bg:#1B1B1A;--ink:#F2F0EA;--track:#33322F;--card:#2A2A28;--ov:rgba(27,27,26,.82)}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);transition:background .25s;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -22,8 +22,8 @@ header img{width:38px;height:38px;border-radius:9px}
 h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.3px}
 #lvl{font-weight:600;font-size:15px;opacity:.65;white-space:nowrap}
 .prog{flex:1;height:10px;background:var(--track);border-radius:5px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:#1EC8C0;border-radius:5px;transition:width .2s}
-.ib{width:44px;height:44px;border-radius:12px;border:0;background:#262625;color:#1EC8C0;box-shadow:0 0 0 1px rgba(255,255,255,.12);font-size:22px;font-weight:700;flex:none}
+.prog i{display:block;height:100%;width:0;background:#7fb4b5;border-radius:5px;transition:width .2s}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:#2f2624;color:#7fb4b5;box-shadow:0 0 0 1px rgba(255,255,255,.12);font-size:22px;font-weight:700;flex:none}
 #wrap{flex:1;position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--ov);z-index:5}
@@ -31,8 +31,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .card{background:var(--card);border-radius:24px;padding:28px 34px;text-align:center;box-shadow:0 10px 40px rgba(38,38,37,.15);max-width:80%}
 .card h2{margin:0 0 6px;font-size:26px}
 .card p{margin:0 0 20px;opacity:.7}
-.card button{background:#1EC8C0;color:#262625;border:0;border-radius:14px;font-size:18px;font-weight:700;padding:14px 30px;min-height:52px}
-#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#262625;color:#1EC8C0;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
+.card button{background:#7fb4b5;color:#2f2624;border:0;border-radius:14px;font-size:18px;font-weight:700;padding:14px 30px;min-height:52px}
+#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#2f2624;color:#7fb4b5;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:4}
 </style>
 </head>
 <body>
@@ -54,21 +54,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 </div>
 <script>
 // ---------- Icon ----------
-const ICON=(rx)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='${rx}' fill='#1EC8C0'/><circle cx='50' cy='29' r='13' fill='#262625'/><path d='M50 84V52M35 66l15-15 15 15' stroke='#262625' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+const ICON=(rx)=>`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='${rx}' fill='#7fb4b5'/><circle cx='50' cy='29' r='13' fill='#2f2624'/><path d='M50 84V52M35 66l15-15 15 15' stroke='#2f2624' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
 const svgUrl=s=>'data:image/svg+xml,'+encodeURIComponent(s);
 document.getElementById('fav').href=svgUrl(ICON(22));
 document.getElementById('logo').src=svgUrl(ICON(22));
 (()=>{return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=180;c.getContext('2d').drawImage(im,0,0,180,180);
  const png=c.toDataURL('image/png');document.getElementById('ati').href=png;
- const mf={name:'pShot',short_name:'pShot',display:'standalone',background_color:'#F5F3EE',theme_color:'#1EC8C0',icons:[{src:png,sizes:'180x180',type:'image/png'}]};
+ const mf={name:'pShot',short_name:'pShot',display:'standalone',background_color:'#F5F3EE',theme_color:'#7fb4b5',icons:[{src:png,sizes:'180x180',type:'image/png'}]};
  document.getElementById('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/json'}));};im.src=svgUrl(ICON(0));})();
 
 // ---------- Konstanten ----------
 const COLORS=['#F0644B','#F59B2B','#FDD602','#5FBF6A','#9B6BD6','#4A9BE0','#E86FB0','#2BB7A8'];
 const FC=10,FV=8,PC=7,PR=8,SLOTS=5,MAXA=20; // MAXA: Höchstsumme beim Zusammenlegen
 const DIRS={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},DK=['U','D','L','R'],ANG={U:-Math.PI/2,D:Math.PI/2,L:Math.PI,R:0};
-const DARK='#262625';
-const THEMES={light:{field:'#EAE5D9',bar:'#E4DED0',slot:'#D6CEBC',line:'#262625',cstroke:'#fff',cfill:'#262625',shot:'#fff'},dark:{field:'#2A2A28',bar:'#2F2E2B',slot:'#423F39',line:'#F2F0EA',cstroke:'#1B1B1A',cfill:'#1EC8C0',shot:'#F2F0EA'}};let T=THEMES.light;
+const DARK='#2f2624';
+const THEMES={light:{field:'#EAE5D9',bar:'#E4DED0',slot:'#D6CEBC',line:'#2f2624',cstroke:'#fff',cfill:'#2f2624',shot:'#fff'},dark:{field:'#2A2A28',bar:'#2F2E2B',slot:'#423F39',line:'#F2F0EA',cstroke:'#1B1B1A',cfill:'#7fb4b5',shot:'#F2F0EA'}};let T=THEMES.light;
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -122,7 +122,7 @@ function overlay(t,p,b,fn){$('ovT').textContent=t;$('ovP').textContent=p;$('ovB'
 function restart(){st=genLevel(level);setHud()}
 $('rs').onclick=restart;setHud();
 const mq=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const m=store.get('pShot.theme','auto'),d=m==='dark'||(m==='auto'&&mq.matches);document.body.classList.toggle('dark',d);T=d?THEMES.dark:THEMES.light;$('th').textContent=d?'☀':'☾';document.querySelector('meta[name=theme-color]').content=d?'#1B1B1A':'#1EC8C0'}
+function applyTheme(){const m=store.get('pShot.theme','auto'),d=m==='dark'||(m==='auto'&&mq.matches);document.body.classList.toggle('dark',d);T=d?THEMES.dark:THEMES.light;$('th').textContent=d?'☀':'☾';document.querySelector('meta[name=theme-color]').content=d?'#1B1B1A':'#7fb4b5'}
 $('th').onclick=()=>{store.set('pShot.theme',document.body.classList.contains('dark')?'light':'dark');applyTheme()};
 mq.addEventListener&&mq.addEventListener('change',applyTheme);applyTheme();
 
