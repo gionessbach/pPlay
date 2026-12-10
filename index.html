@@ -11,6 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>pPlay</title>
+<script>try{if(localStorage.getItem('pPlay.farbe')==='matt')document.documentElement.dataset.farbe='matt'}catch(e){}</script>
 <style>
 :root{--t:#7fb4b5;--dark:#2f2624;--bg:#e2e7dc;--panel:#fffceb;--txt:#2f2624;--sub:#585d5e}
 @media(prefers-color-scheme:dark){:root{--bg:#2f2624;--panel:#49443b;--txt:#fffceb;--sub:#e8c29e}}
@@ -24,6 +25,14 @@ p{color:var(--sub);margin:0 0 24px}
 a.tile{background:var(--panel);border-radius:18px;padding:16px;text-decoration:none;color:var(--txt);box-shadow:0 2px 8px #0001;display:flex;flex-direction:column;gap:10px}
 a.tile img{width:72px;height:72px;border-radius:17px}
 a.tile b{font-size:20px}a.tile span{font-size:14px;color:var(--sub)}
+/* Matt: gedämpfte Flächen ohne Konturen und Schatten (gilt für alle p-Apps) */
+html[data-farbe=matt]{--t:#8fb3b0;--dark:#27313a;--bg:#dfe5e2;--panel:#eef1ee;--txt:#333b40;--sub:#566067}
+@media(prefers-color-scheme:dark){html[data-farbe=matt]{--bg:#27313a;--panel:#34404a;--txt:#dfe4e2;--sub:#b3bfc1}}
+html[data-farbe=matt] a.tile{box-shadow:none}html[data-farbe=matt] img{filter:saturate(.75)}
+.fb{display:flex;align-items:center;gap:8px;margin:28px 0 0;flex-wrap:wrap}
+.fb span{color:var(--sub);margin-right:4px}
+.fb button{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--panel);color:var(--txt);font:inherit;font-weight:700;font-size:16px}
+.fb button[aria-pressed=true]{background:var(--t);color:var(--dark)}
 </style>
 </head>
 <body>
@@ -33,6 +42,13 @@ a.tile b{font-size:20px}a.tile span{font-size:14px;color:var(--sub)}
  <a class="tile" href="pslide/"><img src="pslide/icon-192.png" alt=""><b>pSlide</b><span>Blöcke schieben, Reihen füllen</span></a>
  <a class="tile" href="pshot/"><img src="pshot/icon-192.png" alt=""><b>pShot</b><span>Pfeile lösen, Kugeln treffen</span></a>
 </div>
-<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<div class="fb" role="group" aria-label="Farben"><span>Farben</span><button data-f="klassisch">Klassisch</button><button data-f="matt">Matt</button></div>
+<script>
+const FB=[...document.querySelectorAll('.fb button')],root=document.documentElement;
+function farbe(f){if(f==='matt')root.dataset.farbe='matt';else delete root.dataset.farbe;FB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+ document.querySelector('meta[name=theme-color]').content=f==='matt'?'#8fb3b0':'#7fb4b5'}
+FB.forEach(b=>b.onclick=()=>{try{localStorage.setItem('pPlay.farbe',b.dataset.f)}catch(e){}farbe(b.dataset.f)});
+farbe(root.dataset.farbe||'klassisch');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

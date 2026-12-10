@@ -12,6 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <title>pSlide</title>
+<script>try{if(localStorage.getItem('pPlay.farbe')==='matt')document.documentElement.dataset.farbe='matt'}catch(e){}</script>
 <style>
 :root{--t:#7fb4b5;--dark:#2f2624;--bg:#e2e7dc;--panel:#fffceb;--grid:#ebe6d3;--txt:#2f2624;--sub:#585d5e;
 --c0:#a33a29;--c1:#de6433;--c2:#f2b573;--c3:#559778;--c4:#5a8a93;--c5:#395a8e;--c6:#901442;
@@ -21,6 +22,15 @@
 html[data-theme=dark]{--bg:#2f2624;--panel:#49443b;--grid:#616f74;--txt:#fffceb;--sub:#e8c29e}
 html[data-theme=dark] .btn:not(.main):not(.on){box-shadow:inset 0 0 0 1px #899498}
 html[data-theme=dark] .hico [fill="#395a8e"]{fill:#7facc6}html[data-theme=dark] .hico [fill="#a33a29"]{fill:#d28b7a}
+/* Matt: gedämpfte Farben, keine Konturen und Schlagschatten (Schalter auf der pPlay-Startseite) */
+html[data-farbe=matt]{--t:#8fb3b0;--dark:#27313a;--bg:#dfe5e2;--panel:#eef1ee;--grid:#dde2df;--txt:#333b40;--sub:#566067;--s00:#a8503e;--s01:#b4563f;--s02:#cc8a7a;--s10:#b06c42;--s11:#c07a4c;--s12:#d29b74;--s20:#c9a752;--s21:#d6b25c;--s22:#e0cb93;--s30:#5a8060;--s31:#6b956f;--s32:#8fae82;--s40:#56838e;--s41:#6a98a2;--s42:#93b9bf;--s50:#56769c;--s51:#6789ac;--s52:#8aa6c4;--s60:#8a5a72;--s61:#9d6f88;--s62:#bb94a8;--c0:#b4563f;--c1:#c07a4c;--c2:#d6b25c;--c3:#6b956f;--c4:#6a98a2;--c5:#6789ac;--c6:#9d6f88;}
+html[data-farbe=matt][data-theme=dark]{--bg:#27313a;--panel:#34404a;--grid:#3d4a55;--txt:#dfe4e2;--sub:#b3bfc1}
+html[data-farbe=matt] .btn:not(.main):not(.on),html[data-farbe=matt] .btn,html[data-farbe=matt] .stat,html[data-farbe=matt] .card{box-shadow:none}
+html[data-farbe=matt] .board:not(.brink):not(.danger){box-shadow:none}
+html[data-farbe=matt] .blk>div{box-shadow:inset 0 -4px 0 #0000001c}
+html[data-farbe=matt] .scene svg{filter:saturate(.75)}
+html[data-farbe=matt] .card .btn:not(.main){background:var(--grid)}
+html[data-farbe=matt] .brinkb{color:#080f15}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
  -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
@@ -231,7 +241,7 @@ header{width:var(--bw);display:flex;align-items:center;gap:8px}
 <script>
 const W=8,H=10,COLORS=7,FACEN=6;
 // Gesicht: noir d'ivoire #080f15 oder blanc ivoire #fffceb – je Stufe der Ton mit höherem Kontrast (WCAG, min. 4,9:1)
-const DARKSH=[0,1,30,40,50,51,52,60,61];
+const DARKSH=document.documentElement.dataset.farbe==='matt'?[0,1,30,50,60]:[0,1,30,40,50,51,52,60,61];
 const COST={undo:3,hammer:5,bomb:12},REVIVE=15;
 const PRAISE=['','','Gut!','Super!','Fantastisch!','Verrückt!'];
 const $=id=>document.getElementById(id);
@@ -245,7 +255,7 @@ function saveWallet(){ls.set('gems',wallet.gems);ls.set('bricks',wallet.bricks)}
 
 /* ---------- Theme ---------- */
 function applyTheme(){const t=ls.get('theme',null)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
- document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='dark'?'#2f2624':'#7fb4b5';$('bTheme').textContent=t==='dark'?'☀':'☾';if(S)worldRender()}
+ document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=document.documentElement.dataset.farbe==='matt'?(t==='dark'?'#27313a':'#8fb3b0'):t==='dark'?'#2f2624':'#7fb4b5';$('bTheme').textContent=t==='dark'?'☀':'☾';if(S)worldRender()}
 $('bTheme').onclick=()=>{ls.set('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme()};
 
 /* ---------- Logik ---------- */
