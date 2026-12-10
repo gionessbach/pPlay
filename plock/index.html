@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="pLock">
+<meta name="theme-color" content="#7fb4b5">
+<title>pLock</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<script>try{if(localStorage.getItem('pPlay.farbe')==='matt')document.documentElement.dataset.farbe='matt'}catch(e){}</script>
+<style>
+/* Farben nach Le Corbusier (siehe pPlay-Farbsystem) */
+:root{--bg:#e2e7dc;--ink:#2f2624;--sub:#585d5e;--card:#fffceb;--ov:rgba(226,231,220,.88);--acc:#7fb4b5;--onacc:#2f2624;
+ --frame:#cfc8b2;--field:#ebe6d3;--cell:#ded7c0;--red:#a33a29;--h:#f4bd48;--h3:#f2b573;--v:#5a8a93;--v3:#395a8e;--ring:#2f2624;--bev:inset 0 -5px 0 rgba(8,15,21,.18),inset 0 3px 0 rgba(255,252,235,.28)}
+body.dark{--bg:#2f2624;--ink:#fffceb;--sub:#e8c29e;--card:#49443b;--ov:rgba(47,38,36,.9);--frame:#616f74;--field:#3d3631;--cell:#49443b;--red:#d15c32;--v3:#7facc6;--ring:#fffceb}
+html[data-farbe=matt],html[data-farbe=matt] body{--bg:#dfe5e2;--ink:#333b40;--sub:#566067;--card:#eef1ee;--ov:rgba(223,229,226,.9);--acc:#8fb3b0;--onacc:#27313a;
+ --frame:#c6cfcb;--field:#eef1ee;--cell:#e2e8e4;--red:#b4563f;--h:#d6b25c;--h3:#c98a56;--v:#5f8a63;--v3:#5b82a6;--ring:#333b40;--bev:none}
+html[data-farbe=matt] body.dark{--bg:#27313a;--ink:#dfe4e2;--sub:#b3bfc1;--card:#34404a;--ov:rgba(39,49,58,.9);--frame:#46535e;--field:#2f3a44;--cell:#36424c;--red:#c9664d;--ring:#dfe4e2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#app{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{height:60px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;max-width:700px;margin:0 auto;width:100%}
+h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.3px;flex:1}
+.ib{width:44px;height:44px;border-radius:12px;background:#2f2624;color:#7fb4b5;box-shadow:0 0 0 1px rgba(255,255,255,.12);font-size:22px;font-weight:700;flex:none;display:grid;place-items:center;text-decoration:none;padding:0}
+html[data-farbe=matt] .ib{background:#d0d8d4;color:#333b40;box-shadow:none}html[data-farbe=matt] body.dark .ib{background:#34404a;color:#dfe4e2}
+/* Spiel */
+#game{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:4px 14px 14px}
+#info{display:flex;align-items:center;gap:10px;width:var(--s);flex:none}
+#info>div{flex:1;text-align:center}#info b{display:block;font-size:20px}#info span{font-size:14px;color:var(--sub)}
+#mid{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#board{position:relative;width:var(--s);height:var(--s);background:var(--frame);border-radius:20px;touch-action:none;flex:none}
+#in{position:absolute;inset:var(--p);background:var(--field);border-radius:10px}
+#exit{position:absolute;left:calc(var(--p) + 6*var(--c));top:calc(var(--p) + 2*var(--c));width:calc(var(--p) + 1px);height:var(--c);background:var(--field);display:grid;place-items:center;color:var(--sub);font-size:18px;font-weight:800}
+.cell{position:absolute;width:calc(var(--c) - 6px);height:calc(var(--c) - 6px);margin:3px;border-radius:9px;background:var(--cell)}
+.pc{position:absolute;left:0;top:0;padding:3px;will-change:transform;transition:transform .14s ease-out;touch-action:none;z-index:2}
+.pc i{display:block;width:100%;height:100%;border-radius:12px;background:var(--col);box-shadow:var(--bev)}
+.pc.drag{transition:none;z-index:3}
+.pc.hint i{animation:pu .8s infinite alternate}
+@keyframes pu{from{box-shadow:0 0 0 0 var(--ring)}to{box-shadow:0 0 0 4px var(--ring)}}
+.arrow{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.arrow b{width:34px;height:34px;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:22px}
+.row{display:flex;gap:10px;width:var(--s);flex:none}
+.row button{flex:1;min-height:54px;border-radius:14px;background:var(--card);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px}
+.row button svg,.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button:disabled{opacity:.4}
+@media(orientation:landscape) and (max-height:560px){#game{flex-direction:row;gap:20px}#mid{width:auto;flex:none}#info{width:170px}.row{flex-direction:column;width:150px}}
+/* Auswahl */
+#menu{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 30px;display:none}
+#menu>div{max-width:672px;margin:0 auto}
+.on-menu #menu{display:block}.on-menu #game,.on-menu .g{display:none}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+#tabs button{min-height:56px;border-radius:14px;background:var(--card);font-size:15px;font-weight:700;padding:4px}
+#tabs small{display:block;font-weight:500;font-size:13px;color:var(--sub)}
+#tabs [aria-pressed=true],#tabs [aria-pressed=true] small{background:var(--acc);color:var(--onacc)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:9px}
+#grid button{aspect-ratio:1;border-radius:14px;background:var(--card);font-size:19px;font-weight:700;padding:0}
+#grid button small{display:block;font-size:13px;font-weight:600}
+#grid .done{background:var(--acc);color:var(--onacc)}
+#grid .cur{box-shadow:inset 0 0 0 3px var(--ink)}
+/* Fertig */
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--ov);z-index:9}
+#ov.on{display:flex}
+.card{background:var(--card);border-radius:24px;padding:28px 30px;text-align:center;width:min(86%,340px)}
+.card h2{margin:0 0 6px;font-size:26px}.card p{margin:0 0 20px;color:var(--sub);line-height:1.4}
+.card button{display:block;width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:700;margin-top:8px;background:none}
+.card .main{background:var(--acc);color:var(--onacc)}
+@media(prefers-reduced-motion:reduce){.pc{transition:none}.pc.hint i{animation:none;box-shadow:0 0 0 4px var(--ring)}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <a class="ib" href="../" id="back" aria-label="Zurück" style="font-size:30px;padding-bottom:4px">‹</a>
+  <h1>pLock</h1>
+  <button class="ib g" id="lv" aria-label="Level wählen"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+  <button class="ib" id="th" aria-label="Tag oder Nacht">☾</button>
+ </header>
+ <div id="menu"><div><div id="tabs"></div><div id="grid"></div></div></div>
+ <div id="game">
+  <div id="info"><button class="ib" id="prev" aria-label="Voriges Level">‹</button><div><b id="name"></b><span id="mv"></span></div><button class="ib" id="next" aria-label="Nächstes Level">›</button></div>
+  <div id="mid"><div id="board"><div id="in"></div><div id="exit">›</div></div></div>
+  <div class="row">
+   <button id="undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Zurück</button>
+   <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Tipp</button>
+   <button id="re"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>Neu</button>
+  </div>
+ </div>
+ <div id="ov"><div class="card" role="dialog" aria-modal="true"><h2>Frei!</h2><p id="ovP"></p><button class="main" id="ovN">Weiter</button><button id="ovR">Nochmal</button></div></div>
+</div>
+<script>
+// Level: 36 Zeichen (6×6), A = rotes Teil, Punkt = leer; dahinter die kürzeste Zugzahl
+const NAMES=['Leicht','Mittel','Schwer','Experte'];
+const LV=[[["..........D.AA.CDF.H.C.FGH...BGH.EEB",4],
+[".E..DDJE....JHAAICFH..ICFGG.B.F...B.",4],
+["E...CCE.G.FDAAG.FD.B...D.B.....B....",4],
+[".CCGGFEEBBHFAA..HF....H.....DD......",4],
+[".GHHH..GEBC.AAEBC..D.B..FD....F.....",4],
+["C..B..C..BIHCAADIHKJJDLLK.E..G..EFFG",4],
+[".........BGGAA.BFC....FC........EEDD",4],
+["K.....KFFJ..AABJ.EDDBCCEIHGG..IH....",5],
+["G.IICCG.DBHHAADBE....BE..........FF.",5],
+["DI...BDIJHFBAAJHFBC..G..CE.G..CE....",5],
+["DCCCGGD..EBHAA.EBH..FFB.............",5],
+["FFGGDEJJJBDEAAIBDE.CIB..HC....HC....",5],
+["CCC..G...EEGAA...G....DD...BBB...FFF",5],
+["FG..DDFGCCCLAAI..LHJIKKEHJI..E.JBB.E",5],
+["..JJLLFFB.HHAAB..CKKI..CDDIE.C..IEGG",6],
+["E.DBBBE.DF..EAAF.....G...C.G...C....",6],
+["G.EEDDG...F.AAB.F...B.II....CC..HH..",6],
+[".....G.....G...AAC...EEC...BDD...BFF",6],
+["...BFFHH.B.D...AADKGGEEEKI..CC.I..JJ",6],
+[".....HI..GGHIAA.EHC...E.C...FFC.BBDD",6],
+["..BB....GG..AACF.H.ECF.H.EI.JJ.EI.DD",6],
+[".EEII....GD.AA.GD....G..HBC...HBCFFF",7],
+["...BKKJ..BGMJCAAGMJCF.IHDLF.IHDLFEEH",7],
+["DDGGJJKKB..CAAB..C..B...HI..EEHILLFF",7],
+["...CBBGGGC....AAFH....FH.DDDIJEE..IJ",7],
+["...BFF.E.BHH.E.AAG.....GC....DC....D",7],
+["G.HCCCG.H....AAF...B.F...BDDD..BEE..",7],
+["...FCC...F..D.AAEGD...EG..HBB...H...",7],
+["....HH....GE..AAGE...FG.C..FBBC..FDD",8],
+[".GGII...HBFFAAHB.LMMDDDL..CCEEJJKK..",8],
+[".BBC.H...C.H.AAC.D..EE.D..FGGG..F...",8],
+["G.F...G.FBBBAAF...H...IIHDDD.E.CC..E",8],
+["HJJIICH.GGBCHAAKB.E..KDDE..F..E..F..",8],
+["IGGGJ.ILL.J.K.AABFK.DDBF...CHHEEEC..",8],
+[".HHCCC..JJKKAADFLBI.DFLBIE...GIE...G",9],
+[".IKKGG.I.E..CAAE.JC..E.JD.B..HD.BFFH",9],
+[".G..EE.G.DDJAA.BKJHH.BKFI.CCCFI..LLF",9],
+["BB..H.EEE.HGIAA.HGILDDDJCL.K.JC..KFF",9],
+[".........EEG...AAG.FFDDG...HBBCCCH..",9],
+["JJJE..CFFEBBCAAEH.....H...GDDI..G..I",9]],
+[["..CHHH..CFFFAA.DEKJBBDEKJ...I.GG..I.",10],
+["EE..H.IDDDHGI.AAHGF..B..F..BCC...B..",10],
+["EBBBLLEJJ.F.AA..FC.GDDDC.G...K.HHIIK",10],
+["..LLJ...IIJDAAH.ED..H.E..FCCKK.FGGBB",10],
+["...IIF.EEBBFAACDGF..CDG..K.H...K.HJJ",10],
+["KDDDLLKIIBCGAA.BCGFF.HCG.EEH.....HJJ",10],
+["...GGGDDBBKC.AAHKC...HKF..JEEF..JIIF",10],
+["JJ.B.....BGGAA.K..CF.K.ICFHH.ICDDDEE",11],
+["...JJLF.DDILF.AAIBHHHKGBE..KGBECCCMM",11],
+[".FDDII.FH.JJLFHAAKLEHCCKLE.MBBGGGM..",11],
+[".LLLJJEE..KGAA..KGIHHDDMI.BBBMCCFF..",11],
+[".IFFFM.IGGGMAAE...KKE.JJDDBBCC.HHHLL",11],
+[".CCEEE..JJKKAA..DIG.LLDIGFFFDHGBBMMH",11],
+["GGFFFHJJLLEHAAC.E.IICKE...DK....DKBB",11],
+["..BCCC..B.HD..AAHD.GGGI....FI....FEE",12],
+["......H....CH..AACFFFG.C..BGEE..BGDD",12],
+["DDBJJJKKB.GGAAB...FCCIIEFLLL.EHH...E",12],
+["..BBII..FDDDAAF.....FHC.KGGHC.KJJEE.",12],
+[".HCCCL.HJJKLAADBKEIGDBKEIGFB..I.F...",12],
+["DDD.H...EEH.AAJ.....J.KKFLGGCCFLBBII",12],
+["EGJJJCEGLL.CAAD..B..DHHB.IIIFF....KK",12],
+["HH..FI....FI.CAAFI.C.EGGJDDEBBJ.....",13],
+["JJ.H.....H.CBAAH.CB.EKKDFIE..DFIE.GG",13],
+[".JJLLLHHFFGM..AAGM..E.KK..ECCDIIBBBD",13],
+["..FEEB..F.GB.AADGB...D....JCII..JCHH",13],
+["JFI.DDJFI.C..FAACLHHH.KLBB..KG...EEG",13],
+["..FBKKI.FB..IAAJ..D..J..DGEEHC.G..HC",13],
+["...K.....KIIAA.D.GFBBD.GF.EJJHCCE..H",13],
+["...E.....E..AACIF...CIF.DHGGBJDH..BJ",14],
+["IIGG.FD..KKFD.EAAFJJEB.....BCC...BHH",14],
+["...HFF.KKHD...AADGJJBBDG..IEEL..ICCL",14],
+["..BIIIFFBGGD.AAJKDCCCJK.L..E..L..EHH",14],
+[".IKKL..IJBL.AAJB....CEE...CFDD.GGFHH",14],
+[".F..DD.FG..I.FGAAIBBEH.I..EHCC......",14],
+["DDD..KFFF..KAAL..GHHL..GE.BBCCE.JJII",15],
+["EEEBHF.GGBHFAAJ..LCDJKKLCDI....DI...",15],
+["FIKKGGFIBB.JAAD..J..DLLJCCHHM.EEE.M.",15],
+["BDDDI.B..KI.AA.KIJLGGCCJL..FHHEE.F..",15],
+["DDF..H.EF..H.EAACH.BBGC....GJJ...GII",15],
+["...B.....B..IAAGK.IEEGKCHJDFFCHJD..C",15]],
+[["CEEHG.CIIHGLAADHFL..D.FK..B..KJJB...",16],
+["..I.JJCCI.GGLBAAEKLB.FEKL..FH.DDDFH.",16],
+["...HII...HEG..AAEGCJJJE.CF..BBCFDDKK",16],
+["LLD.CC..D.HHAAD.E.KFBBEIKFGGGIJJ...I",16],
+["J.IFLLJ.IF.HJAAGKHCCBGK...B.D..EE.D.",16],
+["FFJJC.IIEECHM.AACHM.B...GDBL..GDBLKK",16],
+[".HGGJJ.HBKKCAAB.FCD...FCDEE.F.D...II",16],
+[".FLLII.FJ.DDAAJ..KG....KGEEH.BCC.H.B",17],
+["...KDDEEMK.JCGMAAJCGBBBIHHL..I..L.FF",17],
+["...FKK.EEF.BAAC..BJ.CDDIJ.C.GIHHH.GI",17],
+["GCCC.IG.EKKIAAED..F.EDJJF.BBH.....H.",17],
+["GF....GF..ELMHAAELMHBBECM.IDDCKKI.JJ",17],
+["IIC..F..C..FAAC..F...DG.BHHDG.BEEDG.",17],
+["IKKMHGI.CMHGAACE.G.JFEDDLJF...LJBB..",17],
+["..FBCC..FBIIAAF...GJHHHDGJ...DEE...D",18],
+["LMMDE.LKKDECAAH..CBBH..I.GFJJI.GF...",18],
+[".H..FF.H.CCB.H.AABII.E.BJ..EDDJ..GGG",18],
+[".K..GG.KFFFBAAH..BIIH..LJDDCELJMMCEL",18],
+["H.CCEEH.I.LLAAI.GJ....GJ.BKKGD.BFFFD",18],
+["IBJJGHIB..GHIAAEGFD..E.FD..CCC......",18],
+["KGLLIDKGEEIDAABMHJF.BMHJF.BC.....C..",18],
+["..DGGGIIDBF.CAABF.C.HB....HEE.......",19],
+["J.KBBCJ.K..CJFAAHI.F..HIDD.GE....GE.",19],
+["....IIBBMMJDHAALJDH.EL.CH.EGGCFFKKKC",19],
+["IJJHHHICC...AAB....EB.DD.EGGK.FFF.K.",19],
+["JMEEKDJMFFKDAALBGD..LBG...CH..IICH..",19],
+["JBBF..J.DFIIAADH..CCGH...KGEEL.K...L",19],
+["KDDEEIKM...IHMJAAIHMJB....LBFFCCLGG.",19],
+["CJJKKKC...LLAAF...E.FBBDEIIH.DGG.H.D",20],
+["I.HHBBI.DDJJAAL.GC.FL.GC.FEEEMKKK..M",20],
+["E.IDDJE.IHHJEKAABJ.K..B.CC.LG.FFFLG.",20],
+["M..GHHMJJGE.AAI.E.BBI.K..CLLKD.CFFFD",20],
+["BCGG.JBCIDDJAAIK.L..FK.L..FE...HHE..",20],
+["E..GGGE.JJIBAAF.IB..FKKLHHHC.LDDDC..",20],
+["IE....IE..FKIHAAFK.HBBFK.HJDCCGGJDLL",21],
+["H....GH.CCCGAA..DG.EEID...JIFFBBJI..",21],
+["I..GKKIDDGJ.I.AAJ.BBF.J...FEHH.CCE..",21],
+["....BBH...G.H.AAG.HDDDG...CJFFIICJEE",21],
+["..HCCCFFHID.EAAID.E.BI....BGG.JJJ...",21],
+[".DJJG..DF.G.AAF.K..EEEK....BII.HHBCC",21]],
+[["..L.KKI.L.F.I.AAF.DDD.FGHCEEEGHCJJBB",22],
+["LBBEEEL.KIIJAAK..J.CFFGJ.CHHG.DD..G.",22],
+[".......DGGB..DAABI.KCCBI.KEFHHJJEF..",22],
+["..EDDDH.ECLLHAAC..GKKCF.GJ..FI.JBBBI",22],
+[".DDDHH.KKEEB.JAALB.JGGLB...ICCFF.I..",22],
+["...FFFEEJJC.DAAHC.DBBHC...KGG.IIK...",23],
+[".MMIIB.HHLLBAAD..J..DG.JF.DGKKF.EECC",23],
+["..HCCCM.HK..MAAK.EBBGGLE.DJJLE.DIIFF",23],
+["GFCCIDGFJJIDGMAAID.M.H...MBHEEKKBLL.",23],
+[".B.GDDIB.GEJIBAAEJLLK.E.H.K.FFHCCC..",23],
+["K.IIGGK.CCCJAAD.EJ..D.EM.BLLEM.BHHFF",24],
+["DD.C.IGFFC.IGAAC..BBE...JHE...JHKKLL",24],
+["III..M..B..MAAB.LDHGGGLDHKKCJJEE.CFF",24],
+["CFFGEBCJJGEBAAM..BIIM....KDDLL.K.HHH",24],
+[".HHHKD...GKDAAEGJ.CCEBJ.LFFBJ.L..BII",24],
+["EEEIF..JJIF.AAD...KGDCC.KGHBB...H...",25],
+[".KJJ.F.KD..FAADC.F..DCGGHBBBE.HIIIE.",25],
+["JB..IIJBEEL.JAADL.CCCDL...KGGH..KFFH",25],
+["HHH..I....GIAA..GLEFFFGLE.CDKKBBCDJJ",25],
+["MKKE..MDHECCMDHAAB..L..BIIL..F.JJGGF",25],
+[".K.BBB.K.LCCAA.LD.GHHHDJG.IEEJG.IFFJ",26],
+["....EECF.LLDCFAAHD.KGGHD.KJMBBIIJM..",26],
+["CCCDDI..BB.IAAJ..KF.JEEKFHH.G.....G.",26],
+["EFF.C.E...C.AAD.C..HDBBB.HKKGGIIJJ..",26],
+["LIIF..L.CF..AACMB.GKKMB.GE..DJGEHHDJ",26],
+["E..D..EBBD.IAAHD.I..HCCF..H..FGG...F",27],
+["BBBHHC..EE.CAAF..DL.FJJDLII.GD.KK.G.",27],
+[".GGGKKFFF..J..HAAJCCHI.JL..IEELBBBDD",28],
+["L.FFCCL.D..KAAD..K.GGBBIJJJE.IHHHE..",28],
+["MBBL..MF.LGGEFAAH.EKK.HIE.DCCIJJD..I",28],
+["FFFBBL..EDDLAAE..I..EC.IKHHC..KJJCGG",29],
+["HHH.IK....IKE..AAFECGGGFECDLJJBBDL..",29],
+["..D.BB..D.KKLIAAF.LIHHFECCC.GEJJ..GE",29],
+[".FFLGI.MKLGI.MKAAIDDEB....EBJJ.HHCC.",29],
+["IDDDBGI...BGAA.F.GHHKF....KECC.JJE..",30],
+["III.HK..GGHKAAFM.KC.FMEEC.JJBBLLLDD.",32],
+["CLLLBFC.JJBFAAEKD.IIEKD....GHH...G..",34],
+[".BBBGF....GFAA.LJKCHHLJKC.MDEEIIMD..",37],
+["..CGGGEEC..KFDAABKFDMMBK..LIHHJJLI..",37],
+["...FMM.E.FG.KEAAG.KHHJJCK.IDDCLLIBBC",39]]];
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{const v=localStorage.getItem('pLock.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pLock.'+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('best',{}),cur=store.get('cur',[0,0]),tab,P=[],s=[],hist=[],count=0,C=50,over=false,hintAt=null;
+if(!LV[cur[0]]||!LV[cur[0]][cur[1]])cur=[0,0];
+const id=(a,b)=>LV[a][b][0]; // Bestwerte hängen am Level selbst, nicht an der Nummer
+
+// ---------- Darstellung ----------
+for(let i=0;i<36;i++){const d=document.createElement('div');d.className='cell';d.style.left=`calc(${i%6}*var(--c))`;d.style.top=`calc(${i/6|0}*var(--c))`;$('in').append(d)}
+function parse(g){const m={};[...g].forEach((ch,i)=>{if(ch!=='.')(m[ch]=m[ch]||[]).push(i)});
+ return Object.keys(m).sort().map(k=>{const a=m[k],h=a[1]-a[0]===1;return{h,l:a.length,f:h?a[0]/6|0:a[0]%6,p:h?a[0]%6:a[0]/6|0}})}
+function load(a,b,resume){
+ cur=[a,b];store.set('cur',cur);P=parse(id(a,b));s=P.map(p=>p.p);hist=[];count=0;over=false;hintAt=null;
+ const sv=resume&&store.get('save',null);
+ if(sv&&sv.id===id(a,b)&&sv.s.length===s.length){s=sv.s;hist=sv.h;count=sv.c}
+ document.querySelectorAll('.pc').forEach(e=>e.remove());
+ P.forEach((p,i)=>{const e=document.createElement('div');e.className='pc';e.innerHTML='<i></i>';
+  e.style.width=p.h?`calc(${p.l}*var(--c))`:'var(--c)';e.style.height=p.h?'var(--c)':`calc(${p.l}*var(--c))`;
+  e.style.setProperty('--col',i===0?'var(--red)':p.h?(p.l>2?'var(--h3)':'var(--h)'):(p.l>2?'var(--v3)':'var(--v)'));
+  p.e=e;e.onpointerdown=ev=>grab(ev,i);$('in').append(e)});
+ $('ov').classList.remove('on');show();draw();
+}
+function place(i,x){const p=P[i];p.e.style.transform=p.h?`translate(${x*C}px,${p.f*C}px)`:`translate(${p.f*C}px,${x*C}px)`}
+function draw(){
+ P.forEach((p,i)=>place(i,s[i]));clearHint();
+ const[a,b]=cur,r=best[id(a,b)];
+ $('name').textContent=`${NAMES[a]} ${b+1}`;
+ $('mv').textContent=`${count} ${count===1?'Zug':'Züge'} · Ziel ${LV[a][b][1]}${r?` · Beste ${r}`:''}`;
+ $('undo').disabled=!hist.length;$('re').disabled=!hist.length;
+ $('prev').disabled=a===0&&b===0;$('next').disabled=a===LV.length-1&&b===LV[a].length-1;
+}
+function save(){store.set('save',over?null:{id:id(...cur),s,h:hist,c:count})}
+function size(){
+ const land=innerWidth>innerHeight&&innerHeight<=560,m=$('mid');
+ $('board').style.display='none';
+ const w=land?innerWidth-400:m.clientWidth,h=land?$('game').clientHeight-18:m.clientHeight;$('board').style.display='';
+ const S=Math.max(200,Math.min(w,h,620)),pad=Math.round(S*.035);C=Math.floor((S-2*pad)/6);
+ const st=document.documentElement.style;st.setProperty('--c',C+'px');st.setProperty('--p',pad+'px');st.setProperty('--s',C*6+2*pad+'px');
+ P.forEach((p,i)=>place(i,s[i]));
+}
+addEventListener('resize',()=>requestAnimationFrame(size));
+
+// ---------- Ziehen ----------
+function range(i){const G=Array(36).fill(0);P.forEach((p,j)=>{if(j!==i)for(let k=0;k<p.l;k++)G[p.h?p.f*6+s[j]+k:(s[j]+k)*6+p.f]=1});
+ const p=P[i],at=x=>G[p.h?p.f*6+x:x*6+p.f];let a=s[i],b=s[i];while(a>0&&!at(a-1))a--;while(b+p.l<6&&!at(b+p.l))b++;return[a,b]}
+let drag=null;
+function grab(ev,i){
+ if(over||drag)return;ev.preventDefault();const p=P[i],[a,b]=range(i),start=p.h?ev.clientX:ev.clientY,pid=ev.pointerId;
+ drag={i};p.e.setPointerCapture(pid);p.e.classList.add('drag');let x=s[i];
+ // Das rote Teil darf am Ausgang noch ein Stück weiter gezogen werden
+ const mx=i===0&&b===4?4.6:b;
+ const move=e=>{if(e.pointerId!==pid)return;x=Math.max(a,Math.min(mx,s[i]+((p.h?e.clientX:e.clientY)-start)/C));place(i,x)};
+ const end=e=>{if(e.pointerId!==pid)return;
+  p.e.onpointermove=p.e.onpointerup=p.e.onpointercancel=null;p.e.classList.remove('drag');drag=null;
+  const n=e.type==='pointercancel'?s[i]:Math.max(a,Math.min(b,Math.round(x)));
+  if(n!==s[i])step(i,n);else place(i,s[i])};
+ p.e.onpointermove=move;p.e.onpointerup=p.e.onpointercancel=end;
+}
+function step(i,n){hist.push(s.slice());s[i]=n;count++;draw();
+ if(i===0&&n===4)win();save()}
+function win(){
+ over=true;const k=id(...cur),old=best[k],goal=LV[cur[0]][cur[1]][1];if(!old||count<old)best[k]=count;store.set('best',best);draw();
+ place(0,7.2);P[0].e.style.transition='transform .45s ease-in, opacity .2s .3s';P[0].e.style.opacity=0;
+ $('ovP').textContent=count<=goal?`In ${count} Zügen – kürzer geht es nicht.`:`In ${count} Zügen gelöst. Kürzester Weg: ${goal}.`;
+ const last=cur[0]===LV.length-1&&cur[1]===LV[cur[0]].length-1;$('ovN').textContent=last?'Zur Übersicht':'Weiter';
+ setTimeout(()=>{if(over)$('ov').classList.add('on')},560);
+}
+function go(d){let[a,b]=cur;b+=d;if(b>=LV[a].length){a++;b=0}else if(b<0){a--;if(a>=0)b=LV[a].length-1}if(!LV[a])return menu();load(a,b)}
+
+// ---------- Tipp: Breitensuche ab der aktuellen Stellung ----------
+function solve(){
+ const key=t=>t.join(''),from=new Map([[key(s),null]]),Q=[s.slice()],G=new Uint8Array(36);
+ for(let q=0;q<Q.length;q++){const t=Q[q];
+  if(t[0]===4){let k=key(t),v;while((v=from.get(k))&&v.k!==key(s))k=v.k;return v}
+  const k0=key(t);G.fill(0);P.forEach((p,i)=>{for(let k=0;k<p.l;k++)G[p.h?p.f*6+t[i]+k:(t[i]+k)*6+p.f]=1});
+  const add=(i,x)=>{const n=t.slice();n[i]=x;const k=key(n);if(!from.has(k)){from.set(k,{k:k0,i,x});Q.push(n)}};
+  P.forEach((p,i)=>{const at=x=>G[p.h?p.f*6+x:x*6+p.f];for(let x=t[i]-1;x>=0&&!at(x);x--)add(i,x);for(let x=t[i]+p.l;x<6&&!at(x);x++)add(i,x-p.l+1)});
+ }
+}
+function clearHint(){hintAt=null;document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));document.querySelectorAll('.arrow').forEach(e=>e.remove())}
+// Erster Druck zeigt den Zug, zweiter führt ihn aus
+function hint(){
+ if(over||drag)return;if(hintAt){const{i,x}=hintAt;clearHint();return step(i,x)}
+ const v=solve();if(!v)return;hintAt=v;const p=P[v.i];p.e.classList.add('hint');
+ const a=document.createElement('div');a.className='arrow';a.innerHTML='<b>'+(p.h?(v.x>s[v.i]?'→':'←'):(v.x>s[v.i]?'↓':'↑'))+'</b>';p.e.append(a);
+}
+
+// ---------- Übersicht ----------
+function menu(){tab=cur[0];$('app').classList.add('on-menu');$('ov').classList.remove('on');drawMenu()}
+function show(){$('app').classList.remove('on-menu');size()}
+function drawMenu(){
+ $('tabs').innerHTML='';NAMES.forEach((n,a)=>{const b=document.createElement('button');b.innerHTML=`${n}<small>${LV[a].filter(l=>best[l[0]]).length}/${LV[a].length}</small>`;b.setAttribute('aria-pressed',a===tab);b.onclick=()=>{tab=a;drawMenu()};$('tabs').append(b)});
+ $('grid').innerHTML='';LV[tab].forEach((l,i)=>{const b=document.createElement('button'),r=best[l[0]];
+  b.innerHTML=(i+1)+(r?`<small>${r<=l[1]?'★':'✓'}</small>`:'');b.className=(r?'done ':'')+(cur[0]===tab&&cur[1]===i?'cur':'');
+  b.onclick=()=>load(tab,i,cur[0]===tab&&cur[1]===i);$('grid').append(b)});
+}
+$('back').onclick=e=>{if($('app').classList.contains('on-menu')){e.preventDefault();if(over)load(...cur);else show()}};
+$('lv').onclick=menu;$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('hint').onclick=hint;
+$('undo').onclick=()=>{if(over||drag||!hist.length)return;s=hist.pop();count--;draw();save()};
+$('re').onclick=$('ovR').onclick=()=>{load(...cur);save()};
+$('ovN').onclick=()=>go(1);
+
+// ---------- Tag/Nacht ----------
+const mq=matchMedia('(prefers-color-scheme:dark)');
+function theme(){const m=store.get('theme','auto'),d=m==='dark'||(m==='auto'&&mq.matches),mt=document.documentElement.dataset.farbe==='matt';
+ document.body.classList.toggle('dark',d);$('th').textContent=d?'☀':'☾';
+ document.querySelector('meta[name=theme-color]').content=d?(mt?'#27313a':'#2f2624'):(mt?'#8fb3b0':'#7fb4b5')}
+$('th').onclick=()=>{store.set('theme',document.body.classList.contains('dark')?'light':'dark');theme()};
+mq.addEventListener('change',theme);theme();
+load(cur[0],cur[1],true);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+</script>
+</body>
+</html>
