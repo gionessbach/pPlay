@@ -124,8 +124,8 @@ function genLevel(lv){
 // ---------- Zustand ----------
 let level=store.get('pShot.level',1),st=genLevel(level);
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
-let W=0,H=0;const Lo={};
-function layout(){redraw=true;const r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+let W=0,H=0,ROT=false;const Lo={};
+function layout(){redraw=true;const r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;ROT=r.width>r.height;W=ROT?r.height:r.width;H=ROT?r.width:r.height;cv.width=r.width*dpr;cv.height=r.height*dpr;if(ROT)ctx.setTransform(0,-dpr,dpr,0,0,W*dpr);else ctx.setTransform(dpr,0,0,dpr,0,0);
  const cw=Math.min(W-24,560,(H-44)/1.97);Lo.cw=cw;Lo.ox=(W-cw)/2;Lo.cf=cw/FC;Lo.fh=FV*Lo.cf;Lo.bh=cw/6.2;Lo.sr=Lo.bh*.38;Lo.cp=cw/8;Lo.pw=PC*Lo.cp;
  const tot=Lo.fh+10+Lo.bh+16+PR*Lo.cp;Lo.fx=Lo.ox;Lo.fy=Math.max(8,(H-tot)/2);Lo.by=Lo.fy+Lo.fh+10;Lo.px=Lo.ox+(cw-Lo.pw)/2;Lo.py=Lo.by+Lo.bh+16;}
 addEventListener('resize',layout);layout();
@@ -145,7 +145,7 @@ $('th').onclick=()=>{store.set('pShot.theme',document.body.classList.contains('d
 mq.addEventListener&&mq.addEventListener('change',applyTheme);applyTheme();
 
 // ---------- Eingabe ----------
-cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
+cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();const sx=e.clientX-r.left,sy=e.clientY-r.top;ROT?tap(W-sy,sx):tap(sx,sy)});
 function tap(px,py){redraw=true;if(st.over)return;
  const c=Math.floor((px-Lo.px)/Lo.cp),r=Math.floor((py-Lo.py)/Lo.cp);if(c<0||c>=PC||r<0||r>=PR)return;
  const t=st.occ[r][c];if(!t||t.state!=='in')return;
