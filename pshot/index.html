@@ -128,7 +128,7 @@ let W=0,H=0,ROT=false;const Lo={};
 function layout(){redraw=true;const r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;ROT=r.width>r.height;W=ROT?r.height:r.width;H=ROT?r.width:r.height;cv.width=r.width*dpr;cv.height=r.height*dpr;if(ROT)ctx.setTransform(0,-dpr,dpr,0,0,W*dpr);else ctx.setTransform(dpr,0,0,dpr,0,0);
  const cw=Math.min(W-24,560,(H-44)/1.97);Lo.cw=cw;Lo.ox=(W-cw)/2;Lo.cf=cw/FC;Lo.fh=FV*Lo.cf;Lo.bh=cw/6.2;Lo.sr=Lo.bh*.38;Lo.cp=cw/8;Lo.pw=PC*Lo.cp;
  const tot=Lo.fh+10+Lo.bh+16+PR*Lo.cp;Lo.fx=Lo.ox;Lo.fy=Math.max(8,(H-tot)/2);Lo.by=Lo.fy+Lo.fh+10;Lo.px=Lo.ox+(cw-Lo.pw)/2;Lo.py=Lo.by+Lo.bh+16;}
-addEventListener('resize',layout);layout();
+function relayout(){layout();setTimeout(layout,120);setTimeout(layout,400)}addEventListener('resize',relayout);addEventListener('orientationchange',relayout);window.visualViewport&&visualViewport.addEventListener('resize',relayout);window.ResizeObserver&&new ResizeObserver(()=>layout()).observe(wrap);layout();
 const cellPos=(c,y)=>({x:Lo.fx+(c+.5)*Lo.cf,y:Lo.fy+Lo.fh-(y+.5)*Lo.cf});
 const slotPos=i=>({x:Lo.ox+Lo.cw*(i+.5)/SLOTS,y:Lo.by+Lo.bh/2});
 
