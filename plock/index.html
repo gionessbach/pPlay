@@ -60,6 +60,11 @@ button:disabled{opacity:.4}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:9px}
 #grid button{aspect-ratio:1;border-radius:14px;background:var(--card);font-size:19px;font-weight:700;padding:0}
 #grid button small{display:block;font-size:13px;font-weight:600}
+#grid .st{font-size:11px;letter-spacing:-1px}
+#ovS{font-size:44px;line-height:1;margin:4px 0 10px;letter-spacing:6px}
+#ovS span{display:inline-block;opacity:.25;color:var(--sub)}
+#ovS span.on{opacity:1;color:#f4bd48;animation:pop .4s both}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
 #grid .done{background:var(--acc);color:var(--onacc)}
 #grid .cur{box-shadow:inset 0 0 0 3px var(--ink)}
 /* Fertig */
@@ -90,7 +95,7 @@ button:disabled{opacity:.4}
    <button id="re"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg>Neu</button>
   </div>
  </div>
- <div id="ov"><div class="card" role="dialog" aria-modal="true"><h2>Frei!</h2><p id="ovP"></p><button class="main" id="ovN">Weiter</button><button id="ovR">Nochmal</button></div></div>
+ <div id="ov"><div class="card" role="dialog" aria-modal="true"><h2>Frei!</h2><div id="ovS"></div><p id="ovP"></p><button class="main" id="ovN">Weiter</button><button id="ovR">Nochmal</button></div></div>
 </div>
 <script>
 // Level: 36 Zeichen (6×6), A = rotes Teil, Punkt = leer; dahinter die kürzeste Zugzahl
@@ -259,7 +264,8 @@ const $=i=>document.getElementById(i);
 const store={get(k,d){try{const v=localStorage.getItem('pLock.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pLock.'+k,JSON.stringify(v))}catch(e){}}};
 let best=store.get('best',{}),cur=store.get('cur',[0,0]),tab,P=[],s=[],hist=[],count=0,C=50,over=false,hintAt=null;
 if(!LV[cur[0]]||!LV[cur[0]][cur[1]])cur=[0,0];
-const id=(a,b)=>LV[a][b][0]; // Bestwerte hängen am Level selbst, nicht an der Nummer
+const id=(a,b)=>LV[a][b][0];
+const g2=g=>g+Math.ceil(g/2),stars=(r,g)=>!r?0:r<=g?3:r<=g2(g)?2:1,starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n); // Bestwerte hängen am Level selbst, nicht an der Nummer
 
 // ---------- Darstellung ----------
 for(let i=0;i<36;i++){const d=document.createElement('div');d.className='cell';d.style.left=`calc(${i%6}*var(--c))`;d.style.top=`calc(${i/6|0}*var(--c))`;$('in').append(d)}
@@ -281,7 +287,7 @@ function draw(){
  P.forEach((p,i)=>place(i,s[i]));clearHint();
  const[a,b]=cur,r=best[id(a,b)];
  $('name').textContent=`${NAMES[a]} ${b+1}`;
- $('mv').textContent=`${count} ${count===1?'Zug':'Züge'} · Ziel ${LV[a][b][1]}${r?` · Beste ${r}`:''}`;
+ const g=LV[a][b][1];$('mv').textContent=`${count} ${count===1?'Zug':'Züge'} · ★★★ ≤ ${g} · ★★ ≤ ${g2(g)}${r?` · Beste ${starTxt(stars(r,g))}`:''}`;
  $('undo').disabled=!hist.length;$('re').disabled=!hist.length;
  $('prev').disabled=a===0&&b===0;$('next').disabled=a===LV.length-1&&b===LV[a].length-1;
 }
@@ -317,7 +323,8 @@ function step(i,n){hist.push(s.slice());s[i]=n;count++;draw();
 function win(){
  over=true;const k=id(...cur),old=best[k],goal=LV[cur[0]][cur[1]][1];if(!old||count<old)best[k]=count;store.set('best',best);draw();
  place(0,7.2);P[0].e.style.transition='transform .45s ease-in, opacity .2s .3s';P[0].e.style.opacity=0;
- $('ovP').textContent=count<=goal?`In ${count} Zügen – kürzer geht es nicht.`:`In ${count} Zügen gelöst. Kürzester Weg: ${goal}.`;
+ const n=stars(count,goal);$('ovS').innerHTML=[0,1,2].map(i=>`<span class="${i<n?'on':''}" style="animation-delay:${.15+i*.18}s">★</span>`).join('');
+ $('ovP').textContent=n===3?`In ${count} Zügen – kürzer geht es nicht.`:`In ${count} Zügen gelöst. ${n===2?'Für 3 Sterne':'Für 2 Sterne'}: höchstens ${n===2?goal:g2(goal)} Züge.`;
  const last=cur[0]===LV.length-1&&cur[1]===LV[cur[0]].length-1;$('ovN').textContent=last?'Zur Übersicht':'Weiter';
  setTimeout(()=>{if(over)$('ov').classList.add('on')},560);
 }
@@ -345,9 +352,9 @@ function hint(){
 function menu(){tab=cur[0];$('app').classList.add('on-menu');$('ov').classList.remove('on');drawMenu()}
 function show(){$('app').classList.remove('on-menu');size()}
 function drawMenu(){
- $('tabs').innerHTML='';NAMES.forEach((n,a)=>{const b=document.createElement('button');b.innerHTML=`${n}<small>${LV[a].filter(l=>best[l[0]]).length}/${LV[a].length}</small>`;b.setAttribute('aria-pressed',a===tab);b.onclick=()=>{tab=a;drawMenu()};$('tabs').append(b)});
+ $('tabs').innerHTML='';NAMES.forEach((n,a)=>{const b=document.createElement('button');b.innerHTML=`${n}<small>★ ${LV[a].reduce((t,l)=>t+stars(best[l[0]],l[1]),0)}/${LV[a].length*3}</small>`;b.setAttribute('aria-pressed',a===tab);b.onclick=()=>{tab=a;drawMenu()};$('tabs').append(b)});
  $('grid').innerHTML='';LV[tab].forEach((l,i)=>{const b=document.createElement('button'),r=best[l[0]];
-  b.innerHTML=(i+1)+(r?`<small>${r<=l[1]?'★':'✓'}</small>`:'');b.className=(r?'done ':'')+(cur[0]===tab&&cur[1]===i?'cur':'');
+  b.innerHTML=(i+1)+(r?`<small class="st">${starTxt(stars(r,l[1]))}</small>`:'');b.className=(r?'done ':'')+(cur[0]===tab&&cur[1]===i?'cur':'');
   b.onclick=()=>load(tab,i,cur[0]===tab&&cur[1]===i);$('grid').append(b)});
 }
 $('back').onclick=e=>{if($('app').classList.contains('on-menu')){e.preventDefault();if(over)load(...cur);else show()}};
