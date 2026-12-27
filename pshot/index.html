@@ -203,6 +203,8 @@ function update(dt){
 // ---------- Zeichnen ----------
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
 function hex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath()}
+// Schrift im Querformat aufrecht halten (Spielfeld ist dort um 90° gedreht)
+function upText(t,x,y,fill,stroke){ctx.save();ctx.translate(x,y);if(ROT)ctx.rotate(Math.PI/2);if(fill)ctx.fillStyle=fill;if(stroke)ctx.strokeText(t,0,0);ctx.fillText(t,0,0);ctx.restore()}
 function arrow(x,y,s,ang,col){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeStyle=col;ctx.lineWidth=Math.max(2.5,s*.32);ctx.lineCap='round';ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(-s,0);ctx.lineTo(s,0);ctx.moveTo(s*.2,-s*.75);ctx.lineTo(s,0);ctx.lineTo(s*.2,s*.75);ctx.stroke();ctx.restore()}
 // Schrift auf Kugeln: Ton mit höherem Kontrast (noir d'ivoire / blanc ivoire)
@@ -217,7 +219,7 @@ function draw(){
   ctx.fillStyle=paint(c.color);ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();if(MATT)continue;ctx.strokeStyle=T.ring;ctx.lineWidth=Math.max(1.2,r*.07);ctx.stroke();
   ctx.fillStyle='rgba(255,252,235,.35)';ctx.beginPath();ctx.arc(p.x-r*.3,p.y-r*.32,r*.28,0,7);ctx.fill()}
  if(st.combo>=2){ctx.globalAlpha=Math.min(1,st.comboT*2);ctx.font=`800 ${cf*.9}px -apple-system,system-ui,sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
-  ctx.lineWidth=6;ctx.strokeStyle=T.cstroke;ctx.strokeText('Combo ×'+st.combo,Lo.fx+Lo.cw-12,Lo.fy+Lo.fh*.4);ctx.fillStyle=T.cfill;ctx.fillText('Combo ×'+st.combo,Lo.fx+Lo.cw-12,Lo.fy+Lo.fh*.4);ctx.globalAlpha=1}
+  ctx.lineWidth=6;ctx.strokeStyle=T.cstroke;if(ROT)ctx.textAlign='center';upText('Combo ×'+st.combo,ROT?Lo.fx+Lo.cw/2:Lo.fx+Lo.cw-12,Lo.fy+Lo.fh*.4,T.cfill,true);ctx.globalAlpha=1}
  ctx.restore();
  // Ablage
  rr(Lo.ox-4,Lo.by,Lo.cw+8,Lo.bh,Lo.bh/2);ctx.fillStyle=T.bar;ctx.fill();
@@ -226,7 +228,7 @@ function draw(){
   ctx.fillStyle=T.line;ctx.beginPath();ctx.moveTo(p.x-r*.25,p.y-r*.9);ctx.lineTo(p.x,p.y-r*1.35);ctx.lineTo(p.x+r*.25,p.y-r*.9);ctx.fill();
   if(s.special){hex(p.x,p.y,r*1.12);ctx.fillStyle=paint(s.color);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=T.line;ctx.stroke()}
   else{rr(p.x-r,p.y-r,2*r,2*r,r*.35);ctx.fillStyle=paint(s.color);ctx.fill()}
-  ctx.fillStyle=ink(s.color);ctx.font=`800 ${r*.9}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.ammo,p.x,p.y+1);ctx.globalAlpha=1});
+  ctx.fillStyle=ink(s.color);ctx.font=`800 ${r*.9}px -apple-system,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';upText(s.ammo,p.x,p.y+1);ctx.globalAlpha=1});
  // Geschosse
  for(const p of st.proj){ctx.save();ctx.translate(p.x,p.y);ctx.rotate((p.a||-Math.PI/2)+Math.PI/2);ctx.fillStyle=p.special?'#f4bd48':T.shot;ctx.strokeStyle=DARK;ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(0,-cf*.28);ctx.lineTo(cf*.12,cf*.1);ctx.lineTo(-cf*.12,cf*.1);ctx.closePath();ctx.fill();if(!MATT)ctx.stroke();ctx.restore()}
